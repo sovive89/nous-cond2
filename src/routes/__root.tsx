@@ -3,6 +3,7 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
+  useRouter,
   HeadContent,
   Scripts,
   type ErrorComponentProps,

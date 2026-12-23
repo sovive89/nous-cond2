@@ -6,8 +6,9 @@ import { ModuleIcon } from "@/components/modules/ModuleIcon";
 import type { Tables } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { DEMO_CONDOMINIUM_SLUG } from "@/lib/home-data";
+import { getOccupancyPercentage, visibleOccupancyAreas } from "@/lib/occupancy";
 
-type OccupancyArea = Tables<"occupancy_areas">["Row"];
+type OccupancyArea = Tables<"occupancy_areas">;
 type OccupancyStyle = CSSProperties & { "--occupancy-scale": number };
 
 type OccupancySectionProps = {
@@ -52,8 +53,8 @@ export function OccupancySection({ areas, condominiumId }: OccupancySectionProps
       </div>
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        {areas.map((area) => {
-          const percentage = area.capacity > 0 ? Math.min(100, Math.max(0, (area.current_usage / area.capacity) * 100)) : 0;
+        {visibleOccupancyAreas(areas).map((area) => {
+          const percentage = getOccupancyPercentage(area.current_usage, area.capacity);
           const style: OccupancyStyle = { "--occupancy-scale": percentage / 100 };
           const icon = ["gym", "study", "pool", "laundry"].includes(area.icon_key) ? area.icon_key as "gym" | "study" | "pool" | "laundry" : "gym";
           return (

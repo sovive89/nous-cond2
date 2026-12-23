@@ -6,7 +6,7 @@ import { Bot, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import { asAppPath } from "@/config/modules";
 
-type Campaign = Tables<"campaigns">["Row"];
+type Campaign = Tables<"campaigns">;
 
 type CampaignCarouselProps = {
   campaigns: Campaign[];
@@ -15,7 +15,7 @@ type CampaignCarouselProps = {
 export function CampaignCarousel({ campaigns }: CampaignCarouselProps) {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: campaigns.length > 1, align: "start" });
   const [selected, setSelected] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
     if (!emblaApi) return;
@@ -28,9 +28,7 @@ export function CampaignCarousel({ campaigns }: CampaignCarouselProps) {
   }, [emblaApi]);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setIsPlaying(false);
-    }
+    setIsPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
 
   useEffect(() => {
@@ -46,9 +44,9 @@ export function CampaignCarousel({ campaigns }: CampaignCarouselProps) {
   };
 
   return (
-    <section aria-label="Comunicados e campanhas" className="grid grid-cols-[minmax(0,1fr)_4.75rem] gap-2.5 sm:grid-cols-[minmax(0,1fr)_5.5rem] sm:gap-3">
+    <section aria-label="Comunicados e campanhas" className="relative">
       <div className="relative min-w-0 overflow-hidden rounded-[1.35rem] border border-border-strong bg-card shadow-[0_14px_35px_color-mix(in_oklab,var(--background)_55%,transparent)]" ref={emblaRef}>
-        <div className="flex h-[10.5rem] sm:h-[12.5rem]">
+        <div className="flex h-[10rem] sm:h-[12rem]">
           {campaigns.map((campaign, index) => (
             <article className="relative min-w-0 flex-[0_0_100%] overflow-hidden" key={campaign.id} aria-label={`${index + 1} de ${campaigns.length}`}>
               <img
@@ -56,10 +54,12 @@ export function CampaignCarousel({ campaigns }: CampaignCarouselProps) {
                 alt=""
                 className="absolute inset-0 size-full object-cover"
                 loading={index === 0 ? "eager" : "lazy"}
-                fetchPriority={index === 0 ? "high" : "auto"}
+                fetchPriority={index === 0 ? "high" : "low"}
+                width={1792}
+                height={1008}
               />
               <div className="absolute inset-0 bg-[image:var(--gradient-banner)]" />
-              <div className="relative flex h-full max-w-[88%] flex-col items-start px-4 pb-7 pt-4 sm:px-5 sm:pt-5">
+              <div className="relative flex h-full max-w-[88%] flex-col items-start px-9 pb-7 pt-4 sm:px-10 sm:pt-5">
                 <span className="mb-1.5 rounded-full border border-border-strong/70 bg-background/35 px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.13em] text-muted-foreground backdrop-blur-sm">Comunicado demo</span>
                 <h2 className="max-w-[15rem] text-[1.05rem] font-extrabold leading-tight tracking-tight text-foreground sm:text-2xl">{campaign.title}</h2>
                 <p className="mt-1 max-w-[13rem] text-[10px] leading-snug text-foreground/90 sm:text-sm">{campaign.description}</p>
@@ -101,12 +101,12 @@ export function CampaignCarousel({ campaigns }: CampaignCarouselProps) {
         </button>
       </div>
 
-      <Link to="/atendente" className="glow-primary flex min-h-full flex-col items-center justify-center gap-2 rounded-[1.35rem] border-2 border-primary bg-card/80 px-1 text-center text-foreground transition-transform active:scale-[0.98]" aria-label="Abrir Atendente IA">
-        <span className="relative inline-flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-foreground">
-          <Bot className="size-8" strokeWidth={1.6} />
-          <span className="absolute right-1 top-1 size-1.5 rounded-full bg-primary" />
+      <Link to="/atendente" className="glow-primary absolute bottom-3 right-3 z-20 flex h-[4.35rem] w-[4.15rem] flex-col items-center justify-center gap-1 rounded-2xl border border-primary bg-overlay/90 px-1 text-center text-foreground backdrop-blur-md transition-transform active:scale-[0.96] sm:h-[4.75rem] sm:w-[4.5rem]" aria-label="Abrir Atendente IA">
+        <span className="relative inline-flex size-8 items-center justify-center rounded-xl bg-primary/10 text-foreground">
+          <Bot className="size-6" strokeWidth={1.7} />
+          <span className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-primary" />
         </span>
-        <span className="text-[11px] font-bold leading-tight sm:text-xs">Atendente<br />IA</span>
+        <span className="text-[9px] font-bold leading-tight sm:text-[10px]">Atendente IA</span>
       </Link>
     </section>
   );
