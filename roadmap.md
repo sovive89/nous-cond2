@@ -33,3 +33,10 @@
 - [x] Criar acionamento demonstrativo ao segurar, com preenchimento e cancelamento ao soltar antes de completar.
 - [x] Verificar toque breve, pressão completa e proteção contra repetição.
 - [ ] Segundo acionamento: aguarda esclarecimento do usuário; interface da portaria fora desta etapa.
+
+## Tipos de acesso
+
+- [x] Separar hóspede, visitante e prestador na interface do morador.
+- [x] Aplicar período de hóspede, visitante até 24 horas e prestador somente com entrada, empresa e nome.
+- [x] Verificar os três fluxos e manter métodos de verificação indefinidos.
+- [x] Completar prestador com nome completo, tipos de manutenção/serviço e entrada das 8h às 18h; edição administrativa futura.

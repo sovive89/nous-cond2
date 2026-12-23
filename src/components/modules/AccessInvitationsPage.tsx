@@ -5,28 +5,63 @@ import { DemoLayout } from '@/components/layout/DemoLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
-import { canPreviewInvitation, demoFavoriteContacts, needsGuestForm } from '@/lib/invitations';
+import { accessTypes, accessValidation, demoFavoriteContacts, needsGuestForm, providerBusinessHours, visitorDefaultEnd, type AccessType } from '@/lib/invitations';
 
 export function AccessInvitationsPage() {
+  const [type, setType] = useState<AccessType>('visitor');
   const [guests, setGuests] = useState<string[]>([]);
   const [event, setEvent] = useState('');
-  const [date, setDate] = useState('');
+  const [start, setStart] = useState('');
+  const [end, setEnd] = useState('');
+  const [company, setCompany] = useState('');
+  const [name, setName] = useState('');
+  const [maintenance, setMaintenance] = useState('');
+  const [service, setService] = useState('');
   const [preview, setPreview] = useState(false);
+  const isProvider = type === 'provider';
+  const validation = accessValidation(type, start, end, company, name, maintenance, service);
+  const selectedType = accessTypes.find(item => item.value === type);
   const savedContactIds = demoFavoriteContacts.map(contact => contact.id);
   const skipForm = guests.length > 0 && guests.every(id => !needsGuestForm(id, savedContactIds));
+  const formatDate = (value: string) => value.replace('T', ' às ').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1');
+
+  function changeType(value: AccessType) {
+    setType(value);
+    setPreview(false);
+    if (value === 'visitor') setEnd(visitorDefaultEnd(start));
+    else setEnd('');
+  }
+
   return <DemoLayout><main className="app-shell pb-5 pt-5">
     <Link to="/" className="inline-flex min-h-10 items-center gap-2 text-xs text-muted-foreground"><ArrowLeft className="size-4" /> Início</Link>
     <div className="mt-3 flex items-center justify-between gap-3"><div><h1 className="text-2xl font-extrabold">Acessos</h1><p className="mt-1 text-sm text-muted-foreground">Visitantes, hóspedes e prestadores.</p></div><UserPlus className="size-8 shrink-0 text-primary" /></div>
-    <p className="mt-4 rounded-xl border border-primary/25 bg-primary/10 p-3 text-xs text-muted-foreground">Demonstração: contatos fictícios. Convites não são enviados, não liberam entrada e não salvam dados.</p>
-    <section className="premium-card mt-5 rounded-2xl p-4" aria-label="Preparar convite"><h2 className="text-sm font-bold">Convite para visita ou evento</h2>
-      <label className="mt-4 block text-xs font-semibold">Nome da visita ou evento<Input value={event} onChange={e => { setEvent(e.target.value); setPreview(false); }} maxLength={100} placeholder="Ex.: Encontro no espaço gourmet" className="mt-2 min-h-11" /></label>
-      <label className="mt-3 block text-xs font-semibold">Data do convite<Input type="date" value={date} onChange={e => { setDate(e.target.value); setPreview(false); }} className="mt-2 min-h-11" /></label>
+    <p className="mt-4 rounded-xl border border-primary/25 bg-primary/10 p-3 text-xs text-muted-foreground">Demonstração do morador: contatos fictícios. Nenhum link é enviado, acesso liberado ou dado salvo.</p>
+    <section className="premium-card mt-5 rounded-2xl p-4" aria-label="Preparar acesso">
+      <h2 className="text-sm font-bold">Tipo de acesso</h2>
+      <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Tipo de acesso">{accessTypes.map(item => <Button key={item.value} variant={type === item.value ? 'default' : 'outline'} aria-pressed={type === item.value} className="h-auto min-h-12 whitespace-normal rounded-xl px-2 text-xs" onClick={() => changeType(item.value)}>{item.label}</Button>)}</div>
+      <p className="mt-3 text-xs text-muted-foreground">{selectedType?.description}</p>
+      {!isProvider && <label className="mt-4 block text-xs font-semibold">Descrição do acesso (opcional)<Input value={event} onChange={e => { setEvent(e.target.value); setPreview(false); }} maxLength={100} placeholder="Ex.: Visita de família" className="mt-2 min-h-11" /></label>}
+      {isProvider && <div className="mt-4 space-y-3">
+        <label className="block text-xs font-semibold">Empresa<Input value={company} onChange={e => { setCompany(e.target.value); setPreview(false); }} maxLength={100} className="mt-2 min-h-11" /></label>
+        <label className="block text-xs font-semibold">Nome completo do prestador<Input value={name} onChange={e => { setName(e.target.value); setPreview(false); }} maxLength={100} className="mt-2 min-h-11" /></label>
+        <label className="block text-xs font-semibold">Tipo de manutenção<Input value={maintenance} onChange={e => { setMaintenance(e.target.value); setPreview(false); }} placeholder="Ex.: Preventiva" maxLength={100} className="mt-2 min-h-11" /></label>
+        <label className="block text-xs font-semibold">Tipo de serviço<Input value={service} onChange={e => { setService(e.target.value); setPreview(false); }} placeholder="Ex.: Manutenção de ar-condicionado" maxLength={100} className="mt-2 min-h-11" /></label>
+      </div>}
+      <label className="mt-4 block min-w-0 text-xs font-semibold">Dia e horário de entrada<Input type="datetime-local" value={start} onChange={e => { setStart(e.target.value); if (type === 'visitor') setEnd(visitorDefaultEnd(e.target.value)); setPreview(false); }} className="mt-2 min-h-11 w-full min-w-0" /></label>
+      {!isProvider && <label className="mt-3 block min-w-0 text-xs font-semibold">Dia e horário de saída<Input type="datetime-local" value={end} min={start || undefined} max={type === 'visitor' ? visitorDefaultEnd(start) || undefined : undefined} onChange={e => { setEnd(e.target.value); setPreview(false); }} className="mt-2 min-h-11 w-full min-w-0" /></label>}
+      {type === 'visitor' && <p className="mt-3 text-xs text-muted-foreground">A saída começa 24 horas após a entrada. Você pode reduzir, mas não ampliar esse período. Para outro dia, é necessário renovar o acesso.</p>}
+      {isProvider && <p className="mt-3 text-xs text-muted-foreground">Entrada no horário comercial: {providerBusinessHours.start} às {providerBusinessHours.end}. Essa faixa será editável pela administração em outra interface. Sem horário de saída previsto. O prestador não recebe link.</p>}
+      {validation && (start || end || company || name || maintenance || service) && <p role="alert" className="mt-3 text-xs text-danger">{validation}</p>}
     </section>
-    <section className="mt-5" aria-label="Contatos favoritos"><h2 className="flex items-center gap-2 text-sm font-bold"><Star className="size-4 text-primary" />Favoritos de Acessos</h2><p className="mt-1 text-xs text-muted-foreground">Sua lista de 15 a 20 pessoas fica somente em Acessos. Quem já tem os dados cadastrados não precisa preencher o formulário novamente ao receber o link.</p><p className="mt-2 text-xs text-muted-foreground">15 contatos fictícios nesta demonstração. Não há salvamento real nesta etapa.</p>
+    {!isProvider && <section className="mt-5" aria-label="Contatos favoritos"><h2 className="flex items-center gap-2 text-sm font-bold"><Star className="size-4 text-primary" />Favoritos de Acessos</h2><p className="mt-1 text-xs text-muted-foreground">Sua lista de 15 a 20 pessoas fica somente em Acessos. Quem já tem os dados cadastrados não precisa preencher o formulário novamente ao receber o link.</p><p className="mt-2 text-xs text-muted-foreground">15 contatos fictícios nesta demonstração. Seleção opcional: sem favorito, o preenchimento pelo link ficará na futura interface do convidado.</p>
       <div className="mt-3 grid grid-cols-2 gap-2">{demoFavoriteContacts.map(contact => <label key={contact.id} className="premium-card flex min-h-14 cursor-pointer items-center gap-2 rounded-xl p-3"><Checkbox aria-label={`Convidar ${contact.name}`} checked={guests.includes(contact.id)} onCheckedChange={checked => { setGuests(current => checked === true ? [...current, contact.id] : current.filter(id => id !== contact.id)); setPreview(false); }} /><span className="min-w-0 text-xs font-semibold">{contact.name}</span></label>)}</div>
       <p className="mt-3 text-xs text-muted-foreground">{guests.length} contato(s) selecionado(s)</p>
-      <Button className="mt-4 min-h-11 w-full rounded-xl" disabled={!canPreviewInvitation(event, date, guests)} onClick={() => setPreview(true)}>Preparar prévia do convite</Button>
-    </section>
-    {preview && <section className="premium-card mt-5 rounded-2xl p-4" aria-label="Prévia do convite"><h2 className="text-sm font-bold">Prévia do convite</h2><p className="mt-2 break-words text-sm">{event} · {date}</p><p className="mt-2 text-xs text-muted-foreground">Para: {demoFavoriteContacts.filter(contact => guests.includes(contact.id)).map(contact => contact.name).join(', ')}</p>{skipForm && <p className="mt-3 rounded-xl border border-primary/25 bg-primary/10 p-3 text-xs text-primary">Favoritos já cadastrados: sem novo preenchimento de formulário.</p>}<p className="mt-3 text-xs text-muted-foreground">Na futura interface do visitante, o link aproveitará os dados já cadastrados dos favoritos. Isso não autoriza a entrada automaticamente. Nenhum link foi gerado ou enviado nesta demonstração.</p></section>}
+    </section>}
+    <p className="mt-5 rounded-xl border border-border p-3 text-xs text-muted-foreground">Métodos de verificação: ainda não definidos. Nenhuma verificação de identidade é realizada nesta demonstração.</p>
+    <Button className="mt-4 min-h-11 w-full rounded-xl" disabled={!!validation} onClick={() => setPreview(true)}>Preparar prévia do acesso</Button>
+    {preview && <section className="premium-card mt-5 rounded-2xl p-4" aria-label="Prévia do acesso"><h2 className="text-sm font-bold">Prévia do acesso</h2><p className="mt-2 text-sm font-semibold">{selectedType?.label}</p>{!isProvider && event && <p className="mt-2 break-words text-sm">{event}</p>}<p className="mt-2 text-xs">Entrada: {formatDate(start)}</p>{!isProvider && <p className="mt-2 text-xs">Saída: {formatDate(end)}</p>}
+      {isProvider ? <><p className="mt-2 break-words text-xs">Empresa: {company} · Nome completo: {name}</p><p className="mt-2 break-words text-xs">Tipo de manutenção: {maintenance}</p><p className="mt-2 break-words text-xs">Tipo de serviço: {service}</p><p className="mt-3 text-xs text-primary">Sem link para o prestador e sem saída prevista.</p></> : <><p className="mt-2 text-xs text-muted-foreground">Para: {guests.length ? demoFavoriteContacts.filter(contact => guests.includes(contact.id)).map(contact => contact.name).join(', ') : 'Convidado a preencher os dados na interface futura'}</p>{skipForm && <p className="mt-3 rounded-xl border border-primary/25 bg-primary/10 p-3 text-xs text-primary">Favoritos já cadastrados: sem novo preenchimento de formulário.</p>}<p className="mt-3 text-xs text-muted-foreground">Nenhum link foi gerado ou enviado. A interface do convidado fica para uma etapa futura.</p></>}
+      {type === 'visitor' && <p className="mt-3 text-xs text-muted-foreground">Validade de até 24 horas. A continuidade exige renovação diária, não automática.</p>}<p className="mt-3 text-xs text-muted-foreground">Esta prévia não autoriza entrada e é descartada ao recarregar.</p>
+    </section>}
   </main></DemoLayout>;
 }
