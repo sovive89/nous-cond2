@@ -18,6 +18,13 @@ Usar os conceitos das nove imagens para organizar as informações e os fluxos d
 
 ## Ordem de implementação
 
+### 0. Ajustes de marca, capa e cabeçalho
+- Manter a marca da incorporadora sobre a capa superior e permitir uma prévia local de edição da imagem, sem persistência ou painel administrativo.
+- A configuração atual possui `coverImageUrl`; o cabeçalho apresenta sino, emergência e avatar, mas não possui engrenagem.
+- Acrescentar a engrenagem ao lado do perfil, preservando o sino e a proteção do botão de emergência. A função da engrenagem aguarda a escolha do usuário.
+- As duas novas imagens exibem NØUS, enquanto a assinatura previamente confirmada foi Knows. A escolha da marca do rodapé aguarda confirmação; não alterar ou recriar a logo antes disso.
+- Usar as imagens como referências de marca, sem colocar a composição inteira com telas de código no rodapé.
+
 ### 1. Organizar os exemplos compartilhados
 Criar um conjunto pequeno de dados fictícios que conecte condomínio, torre, unidade, pessoa, vínculo e espaço. Usar os mesmos exemplos no perfil e nos módulos, evitando números ou nomes contraditórios.
 
@@ -50,7 +57,7 @@ Os formulários servem para visualizar o fluxo e seu resumo. Nenhuma informaçã
 
 Não implementar PostgreSQL, Redis, armazenamento, filas, sensores, automações, autenticação, auditoria real ou políticas de acesso. Os princípios de segurança das imagens orientarão os avisos e a organização das telas, sem alegar proteção técnica ou conformidade legal já implementada.
 
-O Atendente IA permanece demonstrativo. A página inicial não será redesenhada neste trabalho.
+O Atendente IA permanece demonstrativo. Na página inicial, limitar as mudanças à capa, à engrenagem e à marca do rodapé; preservar o banner publicitário e os demais elementos.
 
 ## Detalhes técnicos
 - Manter React, TypeScript e a navegação existente com TanStack Router.
