@@ -8,3 +8,6 @@
 
 - [x] Apresentar áreas de Reservas em cartões com foto e nome, em duas colunas.
 - [x] Retirar edição de capa da interface do morador.
+
+- [ ] Atualizar Reservas com as áreas informadas, quatro churrasqueiras individuais e fotos ilustrativas.
+- [ ] Verificar seleção das novas áreas e cartões lado a lado no celular.
