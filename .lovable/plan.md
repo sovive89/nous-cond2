@@ -12,7 +12,7 @@ Usar os conceitos das nove imagens para organizar as informações e os fluxos d
 ## O que preservar
 - Fundo azul-marinho, detalhes luminosos em laranja, cartões compactos e organização em duas colunas na página inicial.
 - Capa Tecnisa e empreendimento Taguá Life Center. No rodapé, manter “Powered by” e substituir a escrita Knows pela logo NØUS enviada, conforme a nova escolha do usuário.
-- Banner publicitário com toda a largura disponível e Atendente IA abaixo, sem sobreposição.
+- Banner publicitário com toda a largura disponível e Atendente IA fora dele, sem sobreposição.
 - Títulos e subtítulos aprovados; ícone de Serviços com chave inglesa e vassoura.
 - Sem painel administrativo, autenticação nova ou alterações nos serviços de dados existentes.
 
@@ -21,9 +21,15 @@ Usar os conceitos das nove imagens para organizar as informações e os fluxos d
 ### 0. Ajustes de marca, capa e cabeçalho
 - Manter a marca da incorporadora sobre a capa superior e permitir uma prévia local de edição da imagem, sem persistência ou painel administrativo.
 - A configuração atual possui `coverImageUrl`; o cabeçalho apresenta sino, emergência e avatar, mas não possui engrenagem.
-- Acrescentar a engrenagem ao lado do perfil, preservando o sino e a proteção do botão de emergência. Como o usuário pulou a escolha de função, usar o atalho para as preferências do morador já presentes no perfil, sem criar novas opções administrativas. A prévia de edição da capa fica separada dessas preferências.
+- Acrescentar a engrenagem ao lado da foto do perfil, preservando o sino e a proteção do botão de emergência.
+- A engrenagem abre as configurações gerais do aplicativo, separadas do perfil: aparência (modo escuro, atual, e modo claro) e conexões. Nesta etapa, manter o modo escuro como o visual ativo; modo claro e conexões aparecem identificados como previstos, sem trocar o tema nem conectar serviços. A prévia de edição da capa fica separada dessas configurações.
 - Usar a logo NØUS enviada como marca da desenvolvedora somente no rodapé, substituindo a escrita Knows. Preservar o desenho da marca, sem recriá-la.
 - Usar as imagens como referências de marca, sem colocar a composição inteira com telas de código no rodapé.
+
+### 0.1 Banner e Atendente IA
+- Hoje o Atendente IA ocupa uma linha própria abaixo do banner, alinhado à direita, deixando espaço vazio à esquerda.
+- Mover o botão para a mesma linha do título “Ocupação em tempo real”, à direita e alinhado verticalmente à frase, eliminando a linha vazia.
+- Usar o espaço liberado para aumentar a altura do banner deslizante no celular e em telas maiores, mantendo setas, indicadores, pausa e textos legíveis.
 
 ### 1. Organizar os exemplos compartilhados
 Criar um conjunto pequeno de dados fictícios que conecte condomínio, torre, unidade, pessoa, vínculo e espaço. Usar os mesmos exemplos no perfil e nos módulos, evitando números ou nomes contraditórios.
@@ -57,7 +63,7 @@ Os formulários servem para visualizar o fluxo e seu resumo. Nenhuma informaçã
 
 Não implementar PostgreSQL, Redis, armazenamento, filas, sensores, automações, autenticação, auditoria real ou políticas de acesso. Os princípios de segurança das imagens orientarão os avisos e a organização das telas, sem alegar proteção técnica ou conformidade legal já implementada.
 
-O Atendente IA permanece demonstrativo. Na página inicial, limitar as mudanças à capa, à engrenagem e à marca do rodapé; preservar o banner publicitário e os demais elementos.
+O Atendente IA permanece demonstrativo. Na página inicial, limitar as mudanças à capa, à engrenagem, ao tamanho do banner, à posição do Atendente IA e à marca do rodapé.
 
 ## Detalhes técnicos
 - Manter React, TypeScript e a navegação existente com TanStack Router.
@@ -68,7 +74,7 @@ O Atendente IA permanece demonstrativo. Na página inicial, limitar as mudanças
 
 ## Verificação para aprovação da entrega
 - Conferir navegação, listas, detalhes, formulários e resumos no celular e em tela ampla.
-- Confirmar ausência de sobreposição no banner e manutenção do Atendente IA abaixo dele.
+- Confirmar o banner maior, sem sobreposição, e o Atendente IA alinhado ao título da ocupação em 360 px, 390 px e tela ampla.
 - Verificar consistência entre perfil, unidade, família, acessos, encomendas e veículos.
 - Exercitar avisos demonstrativos e confirmar que nenhuma ação envia dados, ativa localização, libera acesso ou efetua cobrança.
 - Adicionar testes pequenos para novas validações locais que forem necessárias, sem inventar regras de negócio.
