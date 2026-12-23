@@ -21,7 +21,7 @@ Usar os conceitos das nove imagens para organizar as informações e os fluxos d
 ### 0. Ajustes de marca, capa e cabeçalho
 - Manter a marca da incorporadora sobre a capa superior e permitir uma prévia local de edição da imagem, sem persistência ou painel administrativo.
 - A configuração atual possui `coverImageUrl`; o cabeçalho apresenta sino, emergência e avatar, mas não possui engrenagem.
-- Acrescentar a engrenagem ao lado do perfil, preservando o sino e a proteção do botão de emergência. A função da engrenagem aguarda a escolha do usuário.
+- Acrescentar a engrenagem ao lado do perfil, preservando o sino e a proteção do botão de emergência. Como o usuário pulou a escolha de função, usar o atalho para as preferências do morador já presentes no perfil, sem criar novas opções administrativas. A prévia de edição da capa fica separada dessas preferências.
 - Usar a logo NØUS enviada como marca da desenvolvedora somente no rodapé, substituindo a escrita Knows. Preservar o desenho da marca, sem recriá-la.
 - Usar as imagens como referências de marca, sem colocar a composição inteira com telas de código no rodapé.
 
