@@ -11,7 +11,7 @@ Usar os conceitos das nove imagens para organizar as informações e os fluxos d
 
 ## O que preservar
 - Fundo azul-marinho, detalhes luminosos em laranja, cartões compactos e organização em duas colunas na página inicial.
-- Capa Tecnisa, empreendimento Taguá Life Center e rodapé “Powered by Knows”.
+- Capa Tecnisa e empreendimento Taguá Life Center. No rodapé, manter “Powered by” e substituir a escrita Knows pela logo NØUS enviada, conforme a nova escolha do usuário.
 - Banner publicitário com toda a largura disponível e Atendente IA abaixo, sem sobreposição.
 - Títulos e subtítulos aprovados; ícone de Serviços com chave inglesa e vassoura.
 - Sem painel administrativo, autenticação nova ou alterações nos serviços de dados existentes.
@@ -22,7 +22,7 @@ Usar os conceitos das nove imagens para organizar as informações e os fluxos d
 - Manter a marca da incorporadora sobre a capa superior e permitir uma prévia local de edição da imagem, sem persistência ou painel administrativo.
 - A configuração atual possui `coverImageUrl`; o cabeçalho apresenta sino, emergência e avatar, mas não possui engrenagem.
 - Acrescentar a engrenagem ao lado do perfil, preservando o sino e a proteção do botão de emergência. A função da engrenagem aguarda a escolha do usuário.
-- As duas novas imagens exibem NØUS, enquanto a assinatura previamente confirmada foi Knows. A escolha da marca do rodapé aguarda confirmação; não alterar ou recriar a logo antes disso.
+- Usar a logo NØUS enviada como marca da desenvolvedora somente no rodapé, substituindo a escrita Knows. Preservar o desenho da marca, sem recriá-la.
 - Usar as imagens como referências de marca, sem colocar a composição inteira com telas de código no rodapé.
 
 ### 1. Organizar os exemplos compartilhados
