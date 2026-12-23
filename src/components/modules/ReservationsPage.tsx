@@ -65,7 +65,6 @@ export function ReservationsPage() {
       <dl className="space-y-4 text-sm">{[['Opção', selected?.name], ['Data', dateLabel], [fullDay ? 'Período' : 'Horário', reservationTime], ['Unidade', 'Torre A · 1204'], ['Condomínio', 'Taguá Life Center']].map(([label, value]) => <div key={label} className="flex justify-between gap-4 border-b border-border pb-3"><dt className="text-muted-foreground">{label}</dt><dd className="text-right font-semibold">{value}</dd></div>)}</dl>
       {note && <p className="mt-4 break-words text-xs text-muted-foreground">Observação: {note}</p>}
       <p className="mt-4 text-xs text-muted-foreground">Prévia local. Os dados não são enviados nem salvos e serão descartados ao recarregar.</p>
-      {step === 'done' && <Link to="/acessos" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 text-sm font-bold text-primary">Preparar convite em Acessos <ChevronRight className="size-4" /></Link>}
       <div className="mt-5 flex flex-wrap gap-3"><Button variant="outline" className="min-h-11 rounded-xl" onClick={() => { setStep('select'); setCalendarOpen(true); }}>Voltar e editar</Button>{step === 'review' && <Button className="min-h-11 rounded-xl" onClick={() => setStep('done')}>Concluir prévia</Button>}</div>
     </section>}
   </main></DemoLayout>;

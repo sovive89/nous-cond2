@@ -20,4 +20,10 @@
 
 ## Etapa futura — adiada pelo usuário
 
-- Interface PWA separada do visitante, aberta por link, para preencher somente dados pessoais. Não desenvolver agora.
+- Interface PWA separada do visitante, aberta por link: aproveitar dados dos favoritos salvos sem repetir formulário; pedir dados pessoais apenas quando necessário. Não desenvolver agora.
+
+## Correção atual
+
+- [x] Retirar convites e favoritos do fluxo de Reservas.
+- [x] Ajustar Acessos: favoritos já cadastrados dispensam repetir o formulário, sem liberar entrada automaticamente.
+- [x] Verificar a separação entre Reservas e Acessos e os testes da regra.

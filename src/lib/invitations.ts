@@ -7,3 +7,8 @@ export const demoFavoriteContacts = [
 export function canPreviewInvitation(event: string, date: string, guests: readonly string[]) {
   return !!event.trim() && !!date && guests.length > 0;
 }
+
+// Local demonstration only; the visitor interface must verify saved data in the connected release.
+export function needsGuestForm(contactId: string, savedContactIds: readonly string[]) {
+  return !savedContactIds.includes(contactId);
+}
