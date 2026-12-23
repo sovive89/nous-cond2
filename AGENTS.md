@@ -5,8 +5,8 @@
 > that are already pushed — as it rewrites history on Lovable's side and the
 > user will likely lose their project history.
 >
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
+> Commits you push to the connected branch sync back to Lovable and show up
+> in the editor, so keep the branch in a working state.
 
 ## What Lovable manages
 
@@ -22,9 +22,16 @@ use the editor.
 - **AI gateway.** Keep model calls on Lovable's gateway, and keep
   `LOVABLE_API_KEY` out of browser code.
 - **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `get_connector_setup_url` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
+  which are enabled; `get_connector_setup_url` only returns the dashboard link.
+  When a connector is enabled, calls go through the connector gateway and need
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+
+- Tenant branding lives in `src/components/TenantTheme.tsx` and condominium data in Lovable Cloud; module copy stays centralized in `src/config/modules.ts` so white-label visuals and approved business content evolve independently.
+- Home data is loaded through the TanStack Query loader in `src/routes/index.tsx`; occupancy realtime invalidates that query rather than maintaining a second client-side source of truth.
+- The first release uses clearly labeled demonstration content and does not present unconnected AI, IoT, emergency, booking or access-control actions as operational.
+- PWA support is manifest-only: no service worker or offline cache unless offline use is explicitly requested.
