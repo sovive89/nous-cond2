@@ -24,11 +24,13 @@ Usar os conceitos das nove imagens para organizar as informações e os fluxos d
 - Acrescentar a engrenagem ao lado da foto do perfil, preservando o sino e a proteção do botão de emergência.
 - A engrenagem abre as configurações gerais do aplicativo, separadas do perfil: aparência (modo escuro, atual, e modo claro) e conexões. Nesta etapa, manter o modo escuro como o visual ativo; modo claro e conexões aparecem identificados como previstos, sem trocar o tema nem conectar serviços. A prévia de edição da capa fica separada dessas configurações.
 - Usar a logo NØUS enviada como marca da desenvolvedora somente no rodapé, substituindo a escrita Knows. Preservar o desenho da marca, sem recriá-la.
+- Exibir a logo de forma minimalista, sem o subtítulo “Conecte. Entenda. Evolua.” e sem o cenário das imagens enviadas; manter a assinatura discreta “Powered by”.
 - Usar as imagens como referências de marca, sem colocar a composição inteira com telas de código no rodapé.
 
 ### 0.1 Banner e Atendente IA
 - Hoje o Atendente IA ocupa uma linha própria abaixo do banner, alinhado à direita, deixando espaço vazio à esquerda.
 - Mover o botão para a mesma linha do título “Ocupação em tempo real”, à direita e alinhado verticalmente à frase, eliminando a linha vazia.
+- A imagem IMG_3852 confirma o ajuste: não deixar o botão isolado entre o banner e a ocupação. Manter o título completo e usar um botão compacto ao lado, reposicionando “Agora” na linha auxiliar se necessário.
 - Usar o espaço liberado para aumentar a altura do banner deslizante no celular e em telas maiores, mantendo setas, indicadores, pausa e textos legíveis.
 
 ### 1. Organizar os exemplos compartilhados
