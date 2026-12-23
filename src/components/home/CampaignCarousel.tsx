@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Link } from "@tanstack/react-router";
-import { Bot, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 
 import { asAppPath } from "@/config/modules";
 import type { Campaign } from "@/lib/home-data";
@@ -44,7 +44,7 @@ export function CampaignCarousel({ campaigns }: CampaignCarouselProps) {
   return (
     <section aria-label="Comunicados e campanhas" className="relative">
       <div className="relative min-w-0 overflow-hidden rounded-[1.35rem] border border-border-strong bg-card shadow-[0_14px_35px_color-mix(in_oklab,var(--background)_55%,transparent)]" ref={emblaRef}>
-        <div className="flex h-[10rem] sm:h-[12rem]">
+        <div className="flex h-[12rem] sm:h-[15rem]">
           {campaigns.map((campaign, index) => (
             <article className="relative min-w-0 flex-[0_0_100%] overflow-hidden" key={campaign.id} aria-label={`${index + 1} de ${campaigns.length}`}>
               <img
@@ -99,13 +99,7 @@ export function CampaignCarousel({ campaigns }: CampaignCarouselProps) {
         </button>
       </div>
 
-      <Link to="/atendente" className="glow-primary ml-auto mt-2.5 flex h-11 w-[8.75rem] items-center justify-center gap-2 rounded-xl border border-primary bg-card px-3 text-center text-foreground transition-transform active:scale-[0.96] sm:h-12 sm:w-36" aria-label="Abrir Atendente IA">
-        <span className="relative inline-flex size-7 items-center justify-center rounded-lg bg-primary/10 text-foreground">
-          <Bot className="size-5" strokeWidth={1.7} />
-          <span className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-primary" />
-        </span>
-        <span className="text-[10px] font-bold leading-tight sm:text-xs">Atendente IA</span>
-      </Link>
+
     </section>
   );
 }

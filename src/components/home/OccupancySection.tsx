@@ -14,11 +14,11 @@ type OccupancySectionProps = {
 export function OccupancySection({ areas }: OccupancySectionProps) {
   return (
     <section id="ocupacao" className="mt-6 scroll-mt-24" aria-labelledby="occupancy-title">
-      <div className="mb-3 flex items-end justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2.5">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.5">
           <Radio className="animate-live size-5 shrink-0 text-success" />
           <div className="min-w-0">
-            <h2 id="occupancy-title" className="truncate text-[1.05rem] font-bold tracking-tight sm:text-xl">Ocupação em tempo real</h2>
+            <h2 id="occupancy-title" className="text-[1.05rem] font-bold tracking-tight sm:text-xl">Ocupação em tempo real</h2>
             <p className="mt-0.5 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">Dados demonstrativos</p>
           </div>
         </div>

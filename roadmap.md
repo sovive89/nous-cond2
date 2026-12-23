@@ -1,13 +1,10 @@
-# Etapa atual
+# Etapa atual — somente front end
 
-- [x] Construir a página inicial mobile-first fiel à referência, com identidade Tecnisa / Taguá Life Center.
-- [x] Implementar carrossel animado, ocupação demonstrativa, módulos, emergência protegida, perfil e Atendente IA.
-- [x] Preparar páginas independentes dos módulos e personalização white-label por condomínio.
-- [x] Configurar a base multi-tenant com isolamento e dados demonstrativos identificados.
-- [x] Adicionar instalação na tela de início e metadados do aplicativo.
-- [x] Verificar navegação, interações, visual em smartphone e testes.
-- [x] Ampliar o banner para largura total e sobrepor um Atendente IA flutuante mais compacto.
-- [ ] Criar capa de topo com imagem de fundo editável por empresa e marca Tecnisa em destaque.
-- [x] Confirmar assinatura Knows/NØUS e o ajuste do ícone de Serviços.
-- [x] Manter a demonstração somente no front end, com dados locais e sem chamadas de banco ou tempo real.
-- [x] Mover o Atendente IA para baixo do banner, deixando a propaganda sem sobreposição.
+- [x] Ampliar banner e colocar Atendente IA chamativo no espaço inferior direito, ao lado de Veículos.
+- [x] Adicionar engrenagem de configurações gerais, mantendo capa e logo configuradas por empresa.
+- [x] Usar logo NØUS minimalista no rodapé, sem subtítulo.
+- [x] Criar Reservas com espaços, mudanças, calendário, horários e resumo demonstrativo.
+- [x] Verificar interações, visual móvel, testes e compilação.
+
+- [x] Apresentar áreas de Reservas em cartões com foto e nome, em duas colunas.
+- [x] Retirar edição de capa da interface do morador.

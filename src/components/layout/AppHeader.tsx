@@ -1,3 +1,4 @@
+import { AppSettings } from "@/components/layout/AppSettings";
 import { Link } from "@tanstack/react-router";
 import { Bell, ShieldAlert, Siren } from "lucide-react";
 import { toast } from "sonner";
@@ -32,7 +33,7 @@ export function AppHeader({ condominiumName, condominiumKind, coverImageUrl, isD
       <div className="app-shell pb-4 pt-[max(.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between gap-2">
           <Link to="/" aria-label="Página inicial" className="shrink-0 rounded-sm">
-            <TecnisaLogo className="h-10 w-[6.75rem] text-danger drop-shadow-lg sm:w-[8rem]" />
+            <TecnisaLogo className="h-10 w-[5.5rem] text-danger drop-shadow-lg sm:w-[8rem]" />
           </Link>
 
           <nav className="flex shrink-0 items-center gap-1" aria-label="Ações do morador">
@@ -71,18 +72,20 @@ export function AppHeader({ condominiumName, condominiumKind, coverImageUrl, isD
             </AlertDialogContent>
           </AlertDialog>
 
+          <AppSettings />
           <Link to="/perfil" aria-label="Abrir perfil de Ricardo Ferreira" className="relative ml-0.5 inline-flex size-9 shrink-0 overflow-hidden rounded-full border-2 border-primary bg-secondary glow-primary">
             <img src={avatarAsset.url} alt="Ricardo Ferreira" className="size-full object-cover" />
           </Link>
           </nav>
         </div>
 
-        <div className="mt-5 leading-tight">
+        <div className="mt-5 flex items-end justify-between gap-2"><div className="min-w-0 leading-tight">
           <div className="flex items-center gap-2">
             <p className="truncate text-sm font-bold text-foreground sm:text-base">{condominiumName}</p>
             {isDemo && <span className="rounded-full border border-primary/40 bg-background/25 px-1.5 py-0.5 text-[7px] font-bold uppercase tracking-wider text-primary">Demo</span>}
           </div>
           <p className="mt-1 truncate text-[10px] text-muted-foreground">{condominiumKind}</p>
+          </div>
         </div>
       </div>
     </header>

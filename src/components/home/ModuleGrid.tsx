@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { Bot, ChevronRight, Sparkles } from "lucide-react";
 
 import { moduleDefinitions } from "@/config/modules";
 import { ModuleIcon } from "@/components/modules/ModuleIcon";
@@ -20,6 +20,9 @@ export function ModuleGrid() {
             <ChevronRight className="absolute right-2.5 top-[58%] size-4 -translate-y-1/2 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" strokeWidth={1.6} />
           </Link>
         ))}
+        <Link to="/atendente" aria-label="Abrir Atendente IA" className="glow-primary group relative flex min-h-[8.6rem] flex-col items-start justify-center overflow-hidden rounded-[1.15rem] border-2 border-primary bg-linear-to-br from-primary/25 via-primary/10 to-card p-3 text-foreground transition-transform active:scale-[0.98] sm:min-h-[9.25rem] sm:p-4">
+          <Sparkles className="absolute right-3 top-3 size-5 text-primary" /><span className="glow-primary rounded-2xl bg-primary p-3 text-primary-foreground"><Bot className="size-7" /></span><h3 className="mt-3 text-[15px] font-extrabold sm:text-lg">Atendente IA</h3><p className="mt-1 text-[10.5px] text-foreground/85 sm:text-xs">Como posso ajudar?</p><span className="mt-2 text-[8px] font-semibold uppercase tracking-wider text-primary">Conversa demonstrativa</span>
+        </Link>
       </div>
     </section>
   );

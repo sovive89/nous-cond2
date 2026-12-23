@@ -1,0 +1,16 @@
+import { describe, expect, it } from 'vitest';
+import { canReviewReservation, isDemoTimeAvailable } from '@/lib/reservations';
+describe('Prévia de Reservas', () => {
+  it('exige espaço, data e horário para revisar', () => {
+    expect(canReviewReservation(undefined, new Date(2026, 11, 24), '09:00 – 12:00')).toBe(false);
+    expect(canReviewReservation('gourmet', undefined, '09:00 – 12:00')).toBe(false);
+    expect(canReviewReservation('gourmet', new Date(2026, 11, 24), '')).toBe(false);
+  });
+  it('não permite revisar horário indisponível no exemplo', () => {
+    expect(isDemoTimeAvailable('gourmet', new Date(2026, 11, 24), '14:00 – 17:00')).toBe(false);
+    expect(canReviewReservation('gourmet', new Date(2026, 11, 24), '14:00 – 17:00')).toBe(false);
+  });
+  it('permite revisar seleção completa disponível', () => {
+    expect(canReviewReservation('mudancas', new Date(2026, 11, 24), '09:00 – 12:00')).toBe(true);
+  });
+});
