@@ -1,6 +1,19 @@
 export const reservationOptions = [
-  { id: 'gourmet', name: 'Espaço Gourmet', description: 'Um espaço para reunir amigos e família.', icon: 'utensils' },
-  { id: 'festas', name: 'Salão de Festas', description: 'Organize seu próximo encontro.', icon: 'party' },
+  { id: 'gourmet', name: 'Espaço gourmet' },
+  { id: 'festas', name: 'Salão de festa' },
+  { id: 'festas-infantil', name: 'Salão de festas infantil' },
+  { id: 'jogos-adulto', name: 'Salão de jogos adulto' },
+  { id: 'playground', name: 'Playground' },
+  { id: 'churrasqueira-1', name: 'Churrasqueira 1' },
+  { id: 'churrasqueira-2', name: 'Churrasqueira 2' },
+  { id: 'churrasqueira-3', name: 'Churrasqueira 3' },
+  { id: 'churrasqueira-4', name: 'Churrasqueira 4' },
+  { id: 'estudos', name: 'Sala de estudos' },
+  { id: 'reuniao', name: 'Sala de reunião (coworking)' },
+  { id: 'poliesportiva', name: 'Quadra poliesportiva' },
+  { id: 'areia', name: 'Quadra de areia' },
+  { id: 'spa', name: 'Spa' },
+  { id: 'squash', name: 'Quadra de Squash' },
   { id: 'mudancas', name: 'Mudanças', description: 'Planeje a entrada ou saída da sua unidade.', icon: 'truck' },
 ] as const;
 export type ReservationOptionId = typeof reservationOptions[number]['id'];
