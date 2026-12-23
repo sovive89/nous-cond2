@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ModulePage } from "@/components/modules/ModulePage";
+import { AccessInvitationsPage } from "@/components/modules/AccessInvitationsPage";
 import { createModuleHead } from "@/config/modules";
 
 export const Route = createFileRoute("/acessos")({
@@ -8,5 +8,5 @@ export const Route = createFileRoute("/acessos")({
 });
 
 function AcessosPage() {
-  return <ModulePage slug="acessos" />;
+  return <AccessInvitationsPage />;
 }

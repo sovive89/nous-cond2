@@ -18,8 +18,14 @@ export const reservationOptions = [
 ] as const;
 export type ReservationOptionId = typeof reservationOptions[number]['id'];
 export const demoTimes = ['09:00 – 12:00', '14:00 – 17:00', '18:00 – 21:00'] as const;
+export const fullDayLabel = 'Dia inteiro';
+export function isFullDayReservation(option: ReservationOptionId | undefined) {
+  return option === 'gourmet' || option === 'festas' || option === 'festas-infantil' || !!option?.startsWith('churrasqueira-');
+}
 export function isDemoTimeAvailable(option: ReservationOptionId, date: Date, time: string) {
-  if (Number.isNaN(date.getTime()) || !demoTimes.some(item => item === time)) return false;
+  if (Number.isNaN(date.getTime())) return false;
+  if (isFullDayReservation(option)) return time === fullDayLabel;
+  if (!demoTimes.some(item => item === time)) return false;
   return !(time === demoTimes[1] && (date.getDate() + (option === 'gourmet' ? 0 : 1)) % 2 === 0);
 }
 export function canReviewReservation(option: ReservationOptionId | undefined, date: Date | undefined, time: string) {

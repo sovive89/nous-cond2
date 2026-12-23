@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { canReviewReservation, isDemoTimeAvailable, reservationOptions } from '@/lib/reservations';
+import { canReviewReservation, fullDayLabel, isDemoTimeAvailable, isFullDayReservation, reservationOptions } from '@/lib/reservations';
 describe('Prévia de Reservas', () => {
   it.each(reservationOptions)('permite escolher $name na prévia', ({ id }) => {
+    expect(canReviewReservation(id, new Date(2026, 11, 24), isFullDayReservation(id) ? fullDayLabel : '09:00 – 12:00')).toBe(true);
+  });
+  it.each(['gourmet', 'festas', 'festas-infantil', 'churrasqueira-1', 'churrasqueira-2', 'churrasqueira-3', 'churrasqueira-4'] as const)('%s aceita somente o dia inteiro', id => {
+    expect(isFullDayReservation(id)).toBe(true);
+    expect(canReviewReservation(id, new Date(2026, 11, 24), fullDayLabel)).toBe(true);
+    expect(canReviewReservation(id, new Date(2026, 11, 24), '09:00 – 12:00')).toBe(false);
+    expect(canReviewReservation(id, undefined, fullDayLabel)).toBe(false);
+  });
+  it.each(reservationOptions.filter(item => !isFullDayReservation(item.id)))('$name mantém reserva por horário', ({ id }) => {
+    expect(canReviewReservation(id, new Date(2026, 11, 24), fullDayLabel)).toBe(false);
     expect(canReviewReservation(id, new Date(2026, 11, 24), '09:00 – 12:00')).toBe(true);
   });
   it('mantém quatro churrasqueiras selecionáveis individualmente', () => {
@@ -15,8 +25,8 @@ describe('Prévia de Reservas', () => {
     expect(canReviewReservation('gourmet', new Date(2026, 11, 24), '')).toBe(false);
   });
   it('não permite revisar horário indisponível no exemplo', () => {
-    expect(isDemoTimeAvailable('gourmet', new Date(2026, 11, 24), '14:00 – 17:00')).toBe(false);
-    expect(canReviewReservation('gourmet', new Date(2026, 11, 24), '14:00 – 17:00')).toBe(false);
+    expect(isDemoTimeAvailable('squash', new Date(2026, 11, 23), '14:00 – 17:00')).toBe(false);
+    expect(canReviewReservation('squash', new Date(2026, 11, 23), '14:00 – 17:00')).toBe(false);
   });
   it('permite revisar seleção completa disponível', () => {
     expect(canReviewReservation('mudancas', new Date(2026, 11, 24), '09:00 – 12:00')).toBe(true);

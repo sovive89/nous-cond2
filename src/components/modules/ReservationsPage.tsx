@@ -21,7 +21,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { canReviewReservation, demoTimes, isDemoTimeAvailable, reservationOptions, type ReservationOptionId } from '@/lib/reservations';
+import { canReviewReservation, demoTimes, fullDayLabel, isDemoTimeAvailable, isFullDayReservation, reservationOptions, type ReservationOptionId } from '@/lib/reservations';
 
 export function ReservationsPage() {
   const [option, setOption] = useState<ReservationOptionId>();
@@ -39,6 +39,8 @@ export function ReservationsPage() {
     areia: areiaAsset.url, spa: spaAsset.url, squash: squashAsset.url,
   };
   const selected = reservationOptions.find(item => item.id === option);
+  const fullDay = isFullDayReservation(option);
+  const reservationTime = fullDay && date ? fullDayLabel : time;
   const dateLabel = date ? format(date, "dd 'de' MMMM 'de' yyyy", { locale: ptBR }) : '';
   return <DemoLayout><main className="app-shell pb-4 pt-5">
     <Link to="/" className="inline-flex min-h-10 items-center gap-2 text-xs text-muted-foreground"><ArrowLeft className="size-4" /> Início</Link>
@@ -53,16 +55,17 @@ export function ReservationsPage() {
         </button>;
       })}</div><p className="mt-4 text-xs text-muted-foreground">Taguá Life Center · Torre A · Unidade 1204<br />Dados da unidade demonstrativos.</p></section>
       <Dialog open={calendarOpen} onOpenChange={setCalendarOpen}><DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl p-4"><DialogTitle className="pr-6">{selected?.name}</DialogTitle><DialogDescription>Calendário e horários ilustrativos. Nenhuma reserva será criada.</DialogDescription><section aria-label="Data e horário"><h2 className="text-sm font-bold">Escolha a data</h2><div className="pointer-events-auto flex justify-center"><Calendar mode="single" locale={ptBR} defaultMonth={new Date(2026, 11, 1)} selected={date} onSelect={value => { setDate(value); setTime(''); }} className="pointer-events-auto bg-transparent" /></div>
-        <h3 className="mb-2 text-sm font-bold">Horários</h3>{!option || !date ? <p className="text-xs text-muted-foreground">Selecione uma opção e uma data para ver os horários.</p> : <div className="grid gap-2">{demoTimes.map(slot => { const available = isDemoTimeAvailable(option, date, slot); return <button type="button" key={slot} disabled={!available} aria-pressed={time === slot} aria-label={`Horário ${slot}`} onClick={() => setTime(slot)} className={`flex min-h-11 justify-between rounded-xl border px-3 py-3 text-xs disabled:opacity-40 ${time === slot ? 'border-primary bg-primary/10 text-primary' : 'border-border text-foreground'}`}><span>{slot}</span><span>{available ? 'Disponível · demo' : 'Indisponível · demo'}</span></button>; })}</div>}
+        {fullDay ? <div className="rounded-xl border border-primary/30 bg-primary/10 p-3"><h3 className="text-sm font-bold text-primary">Dia inteiro</h3><p className="mt-1 text-xs text-muted-foreground">Esta área é reservada pelo dia inteiro, sem escolha de horário.</p><p className="mt-2 text-xs">{date ? 'Data selecionada · disponibilidade demonstrativa' : 'Selecione a data no calendário.'}</p></div> : <><h3 className="mb-2 text-sm font-bold">Horários</h3>{!option || !date ? <p className="text-xs text-muted-foreground">Selecione uma opção e uma data para ver os horários.</p> : <div className="grid gap-2">{demoTimes.map(slot => { const available = isDemoTimeAvailable(option, date, slot); return <button type="button" key={slot} disabled={!available} aria-pressed={time === slot} aria-label={`Horário ${slot}`} onClick={() => setTime(slot)} className={`flex min-h-11 justify-between rounded-xl border px-3 py-3 text-xs disabled:opacity-40 ${time === slot ? 'border-primary bg-primary/10 text-primary' : 'border-border text-foreground'}`}><span>{slot}</span><span>{available ? 'Disponível · demo' : 'Indisponível · demo'}</span></button>; })}</div>}</>}
         {option === 'mudancas' && <label className="mt-4 block text-xs font-semibold">Observação opcional<Textarea value={note} onChange={e => setNote(e.target.value)} maxLength={500} placeholder="Use apenas informações fictícias" className="mt-2" /></label>}
-        <Button className="mt-5 min-h-11 w-full rounded-xl" disabled={!canReviewReservation(option, date, time)} onClick={() => { setCalendarOpen(false); setStep('review'); }}>Revisar solicitação <ChevronRight className="size-4" /></Button>
+        <Button className="mt-5 min-h-11 w-full rounded-xl" disabled={!canReviewReservation(option, date, reservationTime)} onClick={() => { setCalendarOpen(false); setStep('review'); }}>Revisar solicitação <ChevronRight className="size-4" /></Button>
       </section></DialogContent></Dialog>
     </div> : <section className="premium-card mt-5 rounded-2xl p-5" aria-label="Resumo da solicitação">
       {step === 'done' && <div className="mb-4 rounded-xl bg-primary/10 p-4"><Check className="mb-2 size-7 text-primary" /><h2 className="text-lg font-bold">Prévia concluída</h2><p className="mt-2 text-xs text-muted-foreground">Nenhuma reserva foi criada, nenhum horário foi bloqueado e nenhuma equipe foi notificada.</p></div>}
       {step === 'review' && <h2 className="mb-4 text-lg font-bold">Revise sua solicitação</h2>}
-      <dl className="space-y-4 text-sm">{[['Opção', selected?.name], ['Data', dateLabel], ['Horário', time], ['Unidade', 'Torre A · 1204'], ['Condomínio', 'Taguá Life Center']].map(([label, value]) => <div key={label} className="flex justify-between gap-4 border-b border-border pb-3"><dt className="text-muted-foreground">{label}</dt><dd className="text-right font-semibold">{value}</dd></div>)}</dl>
+      <dl className="space-y-4 text-sm">{[['Opção', selected?.name], ['Data', dateLabel], [fullDay ? 'Período' : 'Horário', reservationTime], ['Unidade', 'Torre A · 1204'], ['Condomínio', 'Taguá Life Center']].map(([label, value]) => <div key={label} className="flex justify-between gap-4 border-b border-border pb-3"><dt className="text-muted-foreground">{label}</dt><dd className="text-right font-semibold">{value}</dd></div>)}</dl>
       {note && <p className="mt-4 break-words text-xs text-muted-foreground">Observação: {note}</p>}
       <p className="mt-4 text-xs text-muted-foreground">Prévia local. Os dados não são enviados nem salvos e serão descartados ao recarregar.</p>
+      {step === 'done' && <Link to="/acessos" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 text-sm font-bold text-primary">Preparar convite em Acessos <ChevronRight className="size-4" /></Link>}
       <div className="mt-5 flex flex-wrap gap-3"><Button variant="outline" className="min-h-11 rounded-xl" onClick={() => { setStep('select'); setCalendarOpen(true); }}>Voltar e editar</Button>{step === 'review' && <Button className="min-h-11 rounded-xl" onClick={() => setStep('done')}>Concluir prévia</Button>}</div>
     </section>}
   </main></DemoLayout>;

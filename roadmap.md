@@ -12,3 +12,12 @@
 - [x] Atualizar Reservas com as áreas informadas, quatro churrasqueiras individuais e fotos ilustrativas.
 - [x] Verificar seleção das novas áreas e cartões lado a lado no celular.
 - [x] Abrir o calendário da área ao tocar no cartão e verificar data, horário e revisão demonstrativa.
+
+- [x] Ajustar gourmet, salões de festas e churrasqueiras para reserva somente do dia inteiro.
+- [x] Verificar calendário e resumo para dia inteiro e horários das demais áreas.
+- [x] Preparar convites demonstrativos em Acessos com seleção de 15 contatos favoritos já salvos, sem impor limite máximo.
+- [x] Manter o preenchimento do visitante fora da interface do morador.
+
+## Etapa futura — adiada pelo usuário
+
+- Interface PWA separada do visitante, aberta por link, para preencher somente dados pessoais. Não desenvolver agora.
