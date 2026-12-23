@@ -1,6 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-
 import { AppHeader } from "@/components/layout/AppHeader";
 import { CampaignCarousel } from "@/components/home/CampaignCarousel";
 import { OccupancySection } from "@/components/home/OccupancySection";
@@ -8,7 +6,7 @@ import { ModuleGrid } from "@/components/home/ModuleGrid";
 import { NousFooter } from "@/components/brand/NousFooter";
 import { TenantTheme } from "@/components/TenantTheme";
 import { RouteError } from "@/components/RouteStates";
-import { homeQueryOptions } from "@/lib/home-data";
+import { demoHomeData } from "@/lib/home-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -21,21 +19,19 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(homeQueryOptions),
   component: Index,
   errorComponent: RouteError,
 });
 
 function Index() {
-  const { data } = useSuspenseQuery(homeQueryOptions);
-  const { condominium, campaigns, occupancy } = data;
+  const { condominium, campaigns, occupancy } = demoHomeData;
 
   return (
     <TenantTheme branding={condominium.branding}>
-      <AppHeader condominiumName={condominium.name} condominiumKind={condominium.kind} isDemo={condominium.is_demo} />
+      <AppHeader condominiumName={condominium.name} condominiumKind={condominium.kind} coverImageUrl={condominium.branding.coverImageUrl} isDemo={condominium.is_demo} />
       <main className="app-shell pt-4 sm:pt-6">
         <CampaignCarousel campaigns={campaigns} />
-        <OccupancySection areas={occupancy} condominiumId={condominium.id} />
+        <OccupancySection areas={occupancy} />
         <ModuleGrid />
         <NousFooter />
       </main>

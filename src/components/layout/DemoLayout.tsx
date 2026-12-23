@@ -8,7 +8,7 @@ import { demoBranding } from "@/lib/home-data";
 export function DemoLayout({ children }: { children: ReactNode }) {
   return (
     <TenantTheme branding={demoBranding}>
-      <AppHeader condominiumName="Taguá Life Center" condominiumKind="Condomínio Residencial" />
+      <AppHeader condominiumName="Taguá Life Center" condominiumKind="Condomínio Residencial" coverImageUrl={demoBranding.coverImageUrl} />
       {children}
       <div className="app-shell"><NousFooter /></div>
     </TenantTheme>

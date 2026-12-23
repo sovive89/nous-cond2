@@ -5,7 +5,7 @@ export function NousFooter() {
       <p className="flex shrink-0 items-baseline gap-2 text-xs tracking-wide">
         <span>Powered by</span>
         <span className="text-lg font-extrabold tracking-tight text-foreground">
-          N<span className="inline-block text-primary">Ø</span>US
+          Kn<span className="inline-block text-primary">o</span>ws
         </span>
       </p>
       <span className="h-px min-w-5 flex-1 bg-linear-to-l from-transparent to-border-strong" />

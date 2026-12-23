@@ -3,10 +3,8 @@ import useEmblaCarousel from "embla-carousel-react";
 import { Link } from "@tanstack/react-router";
 import { Bot, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 
-import type { Tables } from "@/integrations/supabase/types";
 import { asAppPath } from "@/config/modules";
-
-type Campaign = Tables<"campaigns">;
+import type { Campaign } from "@/lib/home-data";
 
 type CampaignCarouselProps = {
   campaigns: Campaign[];
@@ -101,12 +99,12 @@ export function CampaignCarousel({ campaigns }: CampaignCarouselProps) {
         </button>
       </div>
 
-      <Link to="/atendente" className="glow-primary absolute bottom-3 right-3 z-20 flex h-[4.35rem] w-[4.15rem] flex-col items-center justify-center gap-1 rounded-2xl border border-primary bg-overlay/90 px-1 text-center text-foreground backdrop-blur-md transition-transform active:scale-[0.96] sm:h-[4.75rem] sm:w-[4.5rem]" aria-label="Abrir Atendente IA">
-        <span className="relative inline-flex size-8 items-center justify-center rounded-xl bg-primary/10 text-foreground">
-          <Bot className="size-6" strokeWidth={1.7} />
+      <Link to="/atendente" className="glow-primary ml-auto mt-2.5 flex h-11 w-[8.75rem] items-center justify-center gap-2 rounded-xl border border-primary bg-card px-3 text-center text-foreground transition-transform active:scale-[0.96] sm:h-12 sm:w-36" aria-label="Abrir Atendente IA">
+        <span className="relative inline-flex size-7 items-center justify-center rounded-lg bg-primary/10 text-foreground">
+          <Bot className="size-5" strokeWidth={1.7} />
           <span className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-primary" />
         </span>
-        <span className="text-[9px] font-bold leading-tight sm:text-[10px]">Atendente IA</span>
+        <span className="text-[10px] font-bold leading-tight sm:text-xs">Atendente IA</span>
       </Link>
     </section>
   );

@@ -31,7 +31,7 @@ use the editor.
 
 ## Architecture
 
-- Tenant branding lives in `src/components/TenantTheme.tsx` and condominium data in Lovable Cloud; module copy stays centralized in `src/config/modules.ts` so white-label visuals and approved business content evolve independently.
-- Home data is loaded through the TanStack Query loader in `src/routes/index.tsx`; occupancy realtime invalidates that query rather than maintaining a second client-side source of truth.
+- Tenant branding lives in `src/components/TenantTheme.tsx`, local condominium content in `src/lib/home-data.ts`, and module copy in `src/config/modules.ts` so white-label visuals and approved business content evolve independently.
+- The current release is frontend-only: local demonstration data is the source of truth, with no backend or realtime calls unless the user explicitly requests them later.
 - The first release uses clearly labeled demonstration content and does not present unconnected AI, IoT, emergency, booking or access-control actions as operational.
 - PWA support is manifest-only: no service worker or offline cache unless offline use is explicitly requested.

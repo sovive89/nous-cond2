@@ -1,39 +1,17 @@
-import { useEffect, type CSSProperties } from "react";
-import { useIsFetching, useQueryClient } from "@tanstack/react-query";
-import { Radio, RefreshCw } from "lucide-react";
+import type { CSSProperties } from "react";
+import { Radio } from "lucide-react";
 
 import { ModuleIcon } from "@/components/modules/ModuleIcon";
-import type { Tables } from "@/integrations/supabase/types";
-import { supabase } from "@/integrations/supabase/client";
-import { DEMO_CONDOMINIUM_SLUG } from "@/lib/home-data";
+import type { OccupancyArea } from "@/lib/home-data";
 import { getOccupancyPercentage, visibleOccupancyAreas } from "@/lib/occupancy";
 
-type OccupancyArea = Tables<"occupancy_areas">;
 type OccupancyStyle = CSSProperties & { "--occupancy-scale": number };
 
 type OccupancySectionProps = {
   areas: OccupancyArea[];
-  condominiumId: string;
 };
 
-export function OccupancySection({ areas, condominiumId }: OccupancySectionProps) {
-  const queryClient = useQueryClient();
-  const fetching = useIsFetching({ queryKey: ["home", DEMO_CONDOMINIUM_SLUG] }) > 0;
-
-  useEffect(() => {
-    const channel = supabase
-      .channel(`occupancy-${condominiumId}-${Math.random().toString(36).slice(2)}`)
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "occupancy_areas", filter: `condominium_id=eq.${condominiumId}` },
-        () => queryClient.invalidateQueries({ queryKey: ["home", DEMO_CONDOMINIUM_SLUG] }),
-      )
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-  }, [condominiumId, queryClient]);
-
+export function OccupancySection({ areas }: OccupancySectionProps) {
   return (
     <section id="ocupacao" className="mt-6 scroll-mt-24" aria-labelledby="occupancy-title">
       <div className="mb-3 flex items-end justify-between gap-3">
@@ -44,12 +22,7 @@ export function OccupancySection({ areas, condominiumId }: OccupancySectionProps
             <p className="mt-0.5 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">Dados demonstrativos</p>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-          <span>Agora</span>
-          <button type="button" aria-label="Atualizar ocupação" disabled={fetching} onClick={() => queryClient.invalidateQueries({ queryKey: ["home", DEMO_CONDOMINIUM_SLUG] })} className="inline-flex size-8 items-center justify-center rounded-full transition-colors hover:bg-secondary disabled:opacity-60">
-            <RefreshCw className={`size-4 ${fetching ? "animate-spin" : ""}`} />
-          </button>
-        </div>
+        <span className="shrink-0 text-xs text-muted-foreground">Agora</span>
       </div>
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
