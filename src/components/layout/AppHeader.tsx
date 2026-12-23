@@ -1,21 +1,10 @@
 import { AppSettings } from "@/components/layout/AppSettings";
 import { Link } from "@tanstack/react-router";
-import { Bell, ShieldAlert, Siren } from "lucide-react";
-import { toast } from "sonner";
+import { Bell } from "lucide-react";
+import { EmergencyButton } from '@/components/layout/EmergencyButton';
 
 import avatarAsset from "@/assets/morador.jpg.asset.json";
 import { TecnisaLogo } from "@/components/brand/TecnisaLogo";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 
 type AppHeaderProps = {
   condominiumName: string;
@@ -42,35 +31,7 @@ export function AppHeader({ condominiumName, condominiumKind, coverImageUrl, isD
             <span className="absolute right-0.5 top-0.5 size-2 rounded-full bg-primary ring-2 ring-background" />
           </Link>
 
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <button type="button" className="inline-flex h-8 items-center justify-center gap-1 rounded-full border border-danger bg-danger/10 px-2 text-[9px] font-bold text-danger shadow-[0_0_12px_color-mix(in_oklab,var(--danger)_18%,transparent)] transition-colors hover:bg-danger/20 min-[360px]:px-2 min-[360px]:text-[9px]" aria-label="Emergência">
-                <Siren className="size-3.5 text-danger" />
-                <span className="hidden min-[350px]:inline">Emergência</span>
-              </button>
-            </AlertDialogTrigger>
-            <AlertDialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-3xl border-danger/40 bg-popover p-6 text-popover-foreground">
-              <AlertDialogHeader>
-                <span className="mx-auto mb-2 inline-flex size-12 items-center justify-center rounded-2xl bg-danger/15 text-danger sm:mx-0">
-                  <ShieldAlert className="size-6" />
-                </span>
-                <AlertDialogTitle className="text-xl">Acionamento de emergência</AlertDialogTitle>
-                <AlertDialogDescription className="leading-relaxed text-muted-foreground">
-                  Esta confirmação protege contra toques acidentais. Em um ambiente conectado, a equipe de segurança seria acionada.
-                  <strong className="mt-3 block font-semibold text-foreground">Demonstração: nenhum alerta real será enviado.</strong>
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter className="gap-2">
-                <AlertDialogCancel className="min-h-11 rounded-xl border-border bg-transparent text-foreground hover:bg-secondary hover:text-foreground">Cancelar</AlertDialogCancel>
-                <AlertDialogAction
-                  className="min-h-11 rounded-xl bg-danger text-danger-foreground hover:bg-danger/90"
-                  onClick={() => toast.info("Demonstração concluída", { description: "Nenhum alerta foi enviado. Em uma emergência real, ligue 190." })}
-                >
-                  Entendi
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <EmergencyButton />
 
           <AppSettings />
           <Link to="/perfil" aria-label="Abrir perfil de Ricardo Ferreira" className="relative ml-0.5 inline-flex size-9 shrink-0 overflow-hidden rounded-full border-2 border-primary bg-secondary glow-primary">

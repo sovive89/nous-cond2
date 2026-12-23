@@ -27,3 +27,9 @@
 - [x] Retirar convites e favoritos do fluxo de Reservas.
 - [x] Ajustar Acessos: favoritos já cadastrados dispensam repetir o formulário, sem liberar entrada automaticamente.
 - [x] Verificar a separação entre Reservas e Acessos e os testes da regra.
+
+## Emergência do morador
+
+- [x] Criar acionamento demonstrativo ao segurar, com preenchimento e cancelamento ao soltar antes de completar.
+- [x] Verificar toque breve, pressão completa e proteção contra repetição.
+- [ ] Segundo acionamento: aguarda esclarecimento do usuário; interface da portaria fora desta etapa.
