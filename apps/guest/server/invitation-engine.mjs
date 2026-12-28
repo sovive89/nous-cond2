@@ -3,6 +3,19 @@ import { issueInvitation, redeemInvitation, revoke, verifyTurnstile, sessionCook
 
 const DAY = 86400000;
 
+export function firstNameKey(value) {
+  if (typeof value !== 'string' || value.length > 150) return null;
+  const word = value.trim().split(/\s+/u)[0];
+  if (!word || !/^\p{L}[\p{L}\p{M}'’\-]*$/u.test(word)) return null;
+  return word.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
+}
+
+// Use only a trusted provider's returned name after successful data validation.
+export function matchesInvitedFirstName(invitation, verifiedFullName) {
+  const actual = firstNameKey(verifiedFullName);
+  return !!actual && actual === invitation?.expectedFirstName;
+}
+
 // store.transaction must provide serializable transactions (or equivalent
 // row locking/CAS), unique invitation IDs and atomic session creation.
 // authorizeResident must verify current membership and unit permissions
@@ -13,8 +26,10 @@ export function createInvitationEngine({ store, authorizeResident, secret, guest
   if (!Buffer.isBuffer(secret) || secret.length !== 32) throw new Error('Missing server key');
   if (!store?.transaction || typeof authorizeResident !== 'function' || typeof rateLimit !== 'function' || !captcha?.secret || !captcha?.hostname) throw new Error('Missing security dependencies');
   return {
-    async create({ principal, tenantId, unitId, type, startsAt, endsAt }) {
+    async create({ principal, tenantId, unitId, type, startsAt, endsAt, firstName, confirmed }) {
       const now = clock();
+      const expectedFirstName = firstNameKey(firstName);
+      if (!expectedFirstName || confirmed !== true) throw new Error('First name and authorization required');
       if (!['guest', 'visitor'].includes(type) || !Number.isSafeInteger(startsAt) || !Number.isSafeInteger(endsAt) || endsAt <= Math.max(now, startsAt) || (type === 'visitor' && endsAt - startsAt > DAY)) throw new Error('Invalid visit window');
       if (!await rateLimit({ action:'issue', principal, tenantId })) throw new Error('Unavailable');
       return store.transaction(async tx => {
@@ -23,7 +38,7 @@ export function createInvitationEngine({ store, authorizeResident, secret, guest
         const invitationId = randomUUID();
         const expiresAt = Math.min(now + policy.invitationMs, endsAt);
         const { token, record } = issueInvitation({ secret, tenantId, invitationId, expiresAt, now });
-        await tx.insertInvitation({ ...record, unitId, residentId:membership.residentId, type, startsAt, endsAt });
+        await tx.insertInvitation({ ...record, unitId, residentId:membership.residentId, type, startsAt, endsAt, expectedFirstName });
         const url = new URL('/convite', origin);
         url.hash = new URLSearchParams({ id: invitationId, token }).toString();
         return { invitationId, url: url.toString(), expiresAt, startsAt, endsAt };
