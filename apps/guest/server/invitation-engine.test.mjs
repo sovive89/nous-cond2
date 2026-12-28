@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
-import {createInvitationEngine} from './invitation-engine.mjs';
+import {createInvitationEngine, matchesInvitedFirstName} from './invitation-engine.mjs';
 
 function fixture(){
   const records=new Map(), sessions=[], events=[];
@@ -18,7 +18,7 @@ function fixture(){
   const engine=createInvitationEngine({store,secret:randomBytes(32),guestOrigin:'https://guest.example.test',clock:()=>now,
     authorizeResident:async ({principal,tenantId,unitId})=>principal==='resident'&&tenantId==='a'&&unitId==='1'?{residentId:'r1'}:null,
     rateLimit:async()=>true,captcha:{secret:'test',hostname:'guest.example.test',fetcher:async()=>({ok:true,json:async()=>({success:true,hostname:'guest.example.test',action:'redeem'})})}});
-  const args={principal:'resident',tenantId:'a',unitId:'1',type:'visitor',startsAt:now+1000,endsAt:now+3600000};
+  const args={principal:'resident',tenantId:'a',unitId:'1',type:'visitor',firstName:'João',confirmed:true,startsAt:now+1000,endsAt:now+3600000};
   return {engine,records,sessions,events,args,advance:ms=>{now+=ms}};
 }
 function redeemArgs(inv){const p=new URLSearchParams(new URL(inv.url).hash.slice(1));return {invitationId:p.get('id'),token:p.get('token'),captchaToken:'test'}}
@@ -49,4 +49,14 @@ test('visitor duration and provider links are rejected',async()=>{
   const f=fixture();
   await assert.rejects(f.engine.create({...f.args,endsAt:f.args.startsAt+86400001}));
   await assert.rejects(f.engine.create({...f.args,type:'provider'}));
+});
+
+test('requires first name and explicit authorization and matches verified name',async()=>{
+  const f=fixture();
+  await assert.rejects(f.engine.create({...f.args,firstName:''}));
+  await assert.rejects(f.engine.create({...f.args,confirmed:false}));
+  const inv=await f.engine.create(f.args);
+  const record=f.records.get(inv.invitationId);
+  assert.equal(matchesInvitedFirstName(record,'JOAO Pedro da Silva'),true);
+  assert.equal(matchesInvitedFirstName(record,'José da Silva'),false);
 });
