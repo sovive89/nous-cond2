@@ -1,3 +1,4 @@
+import { createDynamoSessionResolver } from './dynamo-session-resolver.mjs';
 import { createAwsProviders } from './aws-providers.mjs';
 import { createDataXIdentityProvider } from './datax-provider.mjs';
 import { createRegistrationEngine } from './registration-engine.mjs';
@@ -12,6 +13,7 @@ export function createGuestRegistrationRuntime({
   store,
   invitations,
   resolveSession,
+  sessionDynamo,
   rateLimit,
   origin,
   otpSecret,
@@ -45,7 +47,7 @@ export function createGuestRegistrationRuntime({
   const handle = createRegistrationRoutes({
     engine,
     invitations,
-    resolveSession,
+    resolveSession: resolveSession ?? createDynamoSessionResolver({...sessionDynamo,clock}),
     origin,
     rateLimit,
   });
