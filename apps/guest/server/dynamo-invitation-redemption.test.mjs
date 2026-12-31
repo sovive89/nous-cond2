@@ -7,21 +7,21 @@ import {createDynamoInvitationRedemption} from './dynamo-invitation-redemption.m
 function fixture() {
  const now=1700000000000,secret=randomBytes(32),invitationId=randomUUID();
  const issued=issueInvitation({secret,tenantId:'demo',invitationId,now,expiresAt:now+60000});
- const initial={...issued.record,id:'invite#'+invitationId,endsAt:now+60000,unitId:'unit-demo',expectedFirstName:'ana'};
- const items=new Map([[initial.id,initial]]);
+ const initial={...issued.record,pk:'INVITE#'+invitationId,sk:'META',endsAt:now+60000,unitId:'unit-demo',expectedFirstName:'ana'};
+ const items=new Map([[initial.pk,initial]]);
  let writes=0;
  class GetCommand {constructor(input){this.input=input}}
  class TransactWriteCommand {constructor(input){this.input=input}}
  const client={async send(command) {
-  if(command instanceof GetCommand)return {Item:items.get(command.input.Key.id)};
+  if(command instanceof GetCommand)return {Item:items.get(command.input.Key.pk)};
   if(command instanceof TransactWriteCommand){
    const [update,insert]=command.input.TransactItems;
-   const old=items.get(update.Put.Item.id);
-   if(!old||old.usedAt!==null||old.revokedAt!=null||old.digest!==update.Put.ExpressionAttributeValues[':digest']||old.expiresAt<=now||items.has(insert.Put.Item.id)){
+   const old=items.get(update.Put.Item.pk);
+   if(!old||old.usedAt!==null||old.revokedAt!=null||old.digest!==update.Put.ExpressionAttributeValues[':digest']||old.expiresAt<=now||items.has(insert.Put.Item.pk)){
     const e=Error('conflict');e.name='TransactionCanceledException';throw e;
    }
-   items.set(update.Put.Item.id,update.Put.Item);
-   items.set(insert.Put.Item.id,insert.Put.Item);
+   items.set(update.Put.Item.pk,update.Put.Item);
+   items.set(insert.Put.Item.pk,insert.Put.Item);
    writes++;return {};
   }
   throw Error('unexpected command');
@@ -41,7 +41,7 @@ test('valid invitation redeemed exactly once; only hashes persisted',async()=>{
 });
 test('expired invitation is denied',async()=>{
  const f=fixture();
- f.items.set(f.initial.id,{...f.initial,expiresAt:f.now-1});
+ f.items.set(f.initial.pk,{...f.initial,expiresAt:f.now-1});
  assert.equal(await f.adapter.redeemAtomically(f.invitationId,f.transition),null);
  assert.equal(f.getWrites(),0);
 });
