@@ -43,9 +43,12 @@ export function issueInvitation({ secret, tenantId, invitationId, expiresAt, now
   return { token, record: { tenantId, invitationId, expiresAt, usedAt: null, revokedAt: null,
     digest: digest(secret, 'invitation', tenantId, invitationId, token) } };
 }
+export function verifyInvitation({ secret, record, token, now = Date.now() }) {
+  return live(record, now) && record.usedAt == null && validToken(token)
+    && equal(record.digest, digest(secret, 'invitation', record.tenantId, record.invitationId, token));
+}
 export function redeemInvitation({ secret, record, token, now = Date.now() }) {
-  if (!live(record, now) || record.usedAt != null || !validToken(token)
-    || !equal(record.digest, digest(secret, 'invitation', record.tenantId, record.invitationId, token))) return null;
+  if (!verifyInvitation({ secret, record, token, now })) return null;
   const sessionToken = randomToken();
   return {
     invitation: { ...record, usedAt: now },

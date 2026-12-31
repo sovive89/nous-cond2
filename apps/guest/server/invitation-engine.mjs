@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { issueInvitation, redeemInvitation, revoke, verifyTurnstile, sessionCookie, policy } from './security.mjs';
+import { issueInvitation, redeemInvitation, verifyInvitation, revoke, verifyTurnstile, sessionCookie, policy } from './security.mjs';
 
 const DAY = 86400000;
 export function firstNameKey(value) {
@@ -35,6 +35,16 @@ export function createInvitationEngine({ store, authorizeResident, secret, guest
         const url = new URL('/convite', origin);
         url.hash = new URLSearchParams({ id: invitationId, token }).toString();
         return { invitationId, url: url.toString(), expiresAt, startsAt, endsAt };
+      });
+    },
+    async validate({ invitationId, token, requestContext }) {
+      if (typeof invitationId !== 'string' || !/^[0-9a-f-]{36}$/.test(invitationId) || typeof token !== 'string' || token.length !== 43) return { valid: false, access_authorized: false };
+      if (!await rateLimit({ action: 'validate', invitationId, requestContext })) return { valid: false, access_authorized: false };
+      return store.transaction(async tx => {
+        const record = await tx.lockInvitation(invitationId);
+        const now = clock();
+        const valid = verifyInvitation({ secret, record, token, now }) && record.endsAt > now;
+        return { valid, access_authorized: false };
       });
     },
     async redeem({ invitationId, token, captchaToken, requestContext }) {

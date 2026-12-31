@@ -202,12 +202,12 @@
       token = p.get("invite") || p.get("token");
     history.replaceState(null, "", location.pathname);
     const siteKey = document.querySelector('meta[name="turnstile-sitekey"]')?.content;
-    if (token && /^[A-Za-z0-9_-]{43}$/.test(token)) {
+    if (invitationId && /^[0-9a-f-]{36}$/.test(invitationId) && token && /^[A-Za-z0-9_-]{43}$/.test(token)) {
       $("status").textContent = "Confirme a abertura do convite.";
       $("accept").hidden = false;
       $("accept").onclick = () =>
         act(async () => {
-          const check = await api("validate", { token });
+          const check = await api("validate", { invitationId, token });
           if (check.valid !== true || check.access_authorized !== false)
             throw Error("Convite indisponível.");
           if (!siteKey) {

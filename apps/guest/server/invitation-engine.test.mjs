@@ -57,3 +57,17 @@ test('visitor duration and provider links are rejected',async()=>{
 test('requires explicit authorization and first name',async()=>{const f=fixture();await assert.rejects(f.engine.create({...f.args,confirmed:false}));await assert.rejects(f.engine.create({...f.args,firstName:'João Silva'}));const inv=await f.engine.create(f.args);assert.equal(f.records.get(inv.invitationId).expectedFirstName,'joao');});
 
 test('matches only the invited first name after normalization',()=>{const invite={expectedFirstName:'joao'};assert.equal(matchesInvitedFirstName(invite,'João Silva'),true);assert.equal(matchesInvitedFirstName(invite,'JOAO Silva'),true);assert.equal(matchesInvitedFirstName(invite,'Pedro João'),false);assert.equal(matchesInvitedFirstName({},'João Silva'),false);});
+
+test('validates a persisted invitation without consuming its token',async()=>{
+ const f=fixture(),inv=await f.engine.create(f.args),args=redeemArgs(inv);
+ assert.deepEqual(await f.engine.validate(args),{valid:true,access_authorized:false});
+ assert.equal(f.records.get(inv.invitationId).usedAt,null);
+ assert.deepEqual(await f.engine.validate({...args,token:'x'.repeat(43)}),{valid:false,access_authorized:false});
+ assert.deepEqual(await f.engine.validate({...args,invitationId:'00000000-0000-0000-0000-000000000000'}),{valid:false,access_authorized:false});
+ assert.deepEqual(await f.engine.validate({...args,invitationId:'invalid'}),{valid:false,access_authorized:false});
+ assert.ok(await f.engine.redeem(args));
+ assert.deepEqual(await f.engine.validate(args),{valid:false,access_authorized:false});
+ const next=await f.engine.create(f.args);
+ await f.engine.cancel({principal:'resident',invitationId:next.invitationId});
+ assert.deepEqual(await f.engine.validate(redeemArgs(next)),{valid:false,access_authorized:false});
+});
