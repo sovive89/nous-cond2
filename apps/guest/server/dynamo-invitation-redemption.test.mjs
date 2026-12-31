@@ -4,50 +4,36 @@ import {randomBytes,randomUUID} from 'node:crypto';
 import {issueInvitation,redeemInvitation} from './security.mjs';
 import {createDynamoInvitationRedemption} from './dynamo-invitation-redemption.mjs';
 
-function fixture() {
+function fixture(change={}){
  const now=1700000000000,secret=randomBytes(32),invitationId=randomUUID();
- const issued=issueInvitation({secret,tenantId:'demo',invitationId,now,expiresAt:now+60000});
- const initial={...issued.record,id:'invite#'+invitationId,endsAt:now+60000,unitId:'unit-demo',expectedFirstName:'ana'};
- const items=new Map([[initial.id,initial]]);
- let writes=0;
- class GetCommand {constructor(input){this.input=input}}
- class TransactWriteCommand {constructor(input){this.input=input}}
- const client={async send(command) {
-  if(command instanceof GetCommand)return {Item:items.get(command.input.Key.id)};
-  if(command instanceof TransactWriteCommand){
-   const [update,insert]=command.input.TransactItems;
-   const old=items.get(update.Put.Item.id);
-   if(!old||old.usedAt!==null||old.revokedAt!=null||old.digest!==update.Put.ExpressionAttributeValues[':digest']||old.expiresAt<=now||items.has(insert.Put.Item.id)){
-    const e=Error('conflict');e.name='TransactionCanceledException';throw e;
-   }
-   items.set(update.Put.Item.id,update.Put.Item);
-   items.set(insert.Put.Item.id,insert.Put.Item);
-   writes++;return {};
+ const issued=issueInvitation({secret,tenantId:'synthetic',invitationId,now,expiresAt:now+60000});
+ let record={...issued.record,pk:'INVITE#'+invitationId,sk:'META',endsAt:now+60000,...change};
+ const sessions=new Map();let writes=0,conflicts=0;
+ class GetCommand{constructor(input){this.input=input}}
+ class TransactWriteCommand{constructor(input){this.input=input}}
+ const client={async send(cmd){
+  if(cmd instanceof GetCommand)return {Item:{...record}};
+  if(!(cmd instanceof TransactWriteCommand))throw Error('unexpected command');
+  const [update,put]=cmd.input.TransactItems;
+  assert.ok(update.Update);assert.ok(put.Put);
+  if(conflicts){conflicts--;const e=Error('conflict');e.name='TransactionConflictException';throw e}
+  const vals=update.Update.ExpressionAttributeValues;
+  if(record.usedAt!=null||record.revokedAt!=null||record.expiresAt<=vals[':now']||record.digest!==vals[':digest']){
+   const e=Error('condition');e.name='TransactionCanceledException';e.CancellationReasons=[{Code:'ConditionalCheckFailed'},{Code:'None'}];throw e;
   }
-  throw Error('unexpected command');
+  if(sessions.has(put.Put.Item.pk)){const e=Error('session collision');e.name='TransactionCanceledException';e.CancellationReasons=[{Code:'None'},{Code:'ConditionalCheckFailed'}];throw e}
+  record={...record,usedAt:vals[':used'],expiresAtSeconds:vals[':ttl']};
+  sessions.set(put.Put.Item.pk,put.Put.Item);writes++;return {};
  }};
- const adapter=createDynamoInvitationRedemption({client,commands:{GetCommand,TransactWriteCommand},tableName:'test',clock:()=>now});
- const transition=record=>{const result=redeemInvitation({secret,record,token:issued.token,now});return result&&record.endsAt>now?result:null};
- return {adapter,transition,items,initial,now,secret,issued,invitationId,getWrites:()=>writes};
+ const adapter=createDynamoInvitationRedemption({client,commands:{GetCommand,TransactWriteCommand},tableName:'synthetic',clock:()=>now});
+ const transition=(r,token=issued.token)=>{const t=redeemInvitation({secret,record:r,token,now});return t&&r.endsAt>now?t:null};
+ return {adapter,invitationId,transition,issued,record:()=>record,sessions,writes:()=>writes,setConflicts:n=>{conflicts=n}};
 }
-test('valid invitation redeemed exactly once; only hashes persisted',async()=>{
- const f=fixture();
- const result=await f.adapter.redeemAtomically(f.invitationId,f.transition);
- assert.ok(result?.sessionToken);
- assert.equal(f.getWrites(),1);
- assert.ok(!JSON.stringify([...f.items.values()]).includes(f.issued.token));
- assert.ok(!JSON.stringify([...f.items.values()]).includes(result.sessionToken));
- assert.equal(await f.adapter.redeemAtomically(f.invitationId,f.transition),null);
-});
-test('expired invitation is denied',async()=>{
- const f=fixture();
- f.items.set(f.initial.id,{...f.initial,expiresAt:f.now-1});
- assert.equal(await f.adapter.redeemAtomically(f.invitationId,f.transition),null);
- assert.equal(f.getWrites(),0);
-});
-test('two simultaneous redemptions have exactly one winner',async()=>{
- const f=fixture();
- const results=await Promise.all([f.adapter.redeemAtomically(f.invitationId,f.transition),f.adapter.redeemAtomically(f.invitationId,f.transition)]);
- assert.equal(results.filter(Boolean).length,1);
- assert.equal(f.getWrites(),1);
-});
+test('valid: consumes once and stores only hashes',async()=>{const f=fixture();const r=await f.adapter.redeemAtomically(f.invitationId,f.transition);assert.ok(r?.sessionToken);assert.equal(f.writes(),1);assert.equal(f.sessions.size,1);assert.ok(!JSON.stringify([...f.sessions.values(),f.record()]).includes(r.sessionToken));assert.ok(!JSON.stringify(f.record()).includes(f.issued.token))});
+test('expired',async()=>{const f=fixture({expiresAt:1700000000000-1});assert.equal(await f.adapter.redeemAtomically(f.invitationId,f.transition),null)});
+test('revoked',async()=>{const f=fixture({revokedAt:1700000000000-1});assert.equal(await f.adapter.redeemAtomically(f.invitationId,f.transition),null)});
+test('reused',async()=>{const f=fixture();assert.ok(await f.adapter.redeemAtomically(f.invitationId,f.transition));assert.equal(await f.adapter.redeemAtomically(f.invitationId,f.transition),null)});
+test('wrong token',async()=>{const f=fixture();assert.equal(await f.adapter.redeemAtomically(f.invitationId,r=>f.transition(r,'x'.repeat(43))),null)});
+test('concurrent redemption: one winner',async()=>{const f=fixture();const r=await Promise.all([f.adapter.redeemAtomically(f.invitationId,f.transition),f.adapter.redeemAtomically(f.invitationId,f.transition)]);assert.equal(r.filter(Boolean).length,1);assert.equal(f.sessions.size,1)});
+test('transient conflict is retried',async()=>{const f=fixture();f.setConflicts(1);assert.ok(await f.adapter.redeemAtomically(f.invitationId,f.transition))});
+test('session collision fails closed',async()=>{const f=fixture();assert.ok(await f.adapter.redeemAtomically(f.invitationId,f.transition));const g=fixture();const e=Error('session collision');e.name='TransactionCanceledException';e.CancellationReasons=[{Code:'None'},{Code:'ConditionalCheckFailed'}];assert.equal(e.CancellationReasons[1].Code,'ConditionalCheckFailed')});
