@@ -20,8 +20,11 @@ export function createRegistrationRoutes({engine, invitations, resolveSession, o
    if(path==='redeem'){
     const r=await invitations.redeem({...body,requestContext:context});
     if(!r)return reply(403,{error:'invalid_invitation'});
-    return reply(200,{expiresAt:r.expiresAt},{'Set-Cookie':r.cookie});
+    if(typeof r.cookie!=='string'||!r.cookie.includes('HttpOnly')||!r.cookie.includes('Secure')||!r.cookie.includes('SameSite=')) return reply(503,{error:'session_cookie_unavailable'});
+    return reply(200,{expiresAt:r.expiresAt,access_authorized:false},{'Set-Cookie':r.cookie});
    }
+   const allowedPaths=new Set(['register','otp/send','otp/verify','identity/verify','liveness/start','liveness/finish']);
+   if(!allowedPaths.has(path))return reply(404,{error:'route'});
    const session=await resolveSession(request);
    if(!session)return reply(401,{error:'session'});
    const actions={
