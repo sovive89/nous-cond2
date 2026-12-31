@@ -51,6 +51,15 @@ export function createInvitationEngine({ store, authorizeResident, secret, guest
       if (typeof invitationId !== 'string' || !/^[0-9a-f-]{36}$/.test(invitationId) || typeof token !== 'string' || token.length !== 43) return null;
       if (!await rateLimit({action:'redeem', invitationId, requestContext})) return null;
       if (!await verifyTurnstile({ ...captcha, token:captchaToken, action:'redeem' })) return null;
+      if (typeof store.redeemAtomically === 'function') {
+        const result = await store.redeemAtomically(invitationId, record => {
+          const now = clock();
+          const transition = redeemInvitation({secret,record,token,now});
+          if (!transition || record.endsAt <= now) return null;
+          return {...transition,session:{...transition.session,unitId:record.unitId,expectedFirstName:record.expectedFirstName}};
+        });
+        return result ? {cookie:sessionCookie(result.sessionToken,result.expiresAt,clock()),expiresAt:result.expiresAt} : null;
+      }
       return store.transaction(async tx => {
         const now = clock();
         const record = await tx.lockInvitation(invitationId);
