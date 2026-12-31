@@ -1,6 +1,7 @@
 // Inject AWS SDK v3 clients and command constructors at composition root.
 // No credentials are accepted from the browser.
-export function createAwsProviders({ses,rekognition,commands,fromEmail,configurationSet}) {
+export function createAwsProviders({ses,rekognition,commands,fromEmail,configurationSet,livenessThreshold}) {
+ if(!Number.isFinite(livenessThreshold)||livenessThreshold<=0||livenessThreshold>100)throw new Error('Invalid Face Liveness threshold');
  const send=(client,command,input)=>client.send(new commands[command](input));
  
  return {
@@ -8,12 +9,15 @@ export function createAwsProviders({ses,rekognition,commands,fromEmail,configura
  if(!fromEmail)throw new Error('Email configuration missing');
  await send(ses,'SendEmailCommand',{FromEmailAddress:fromEmail,...(configurationSet?{ConfigurationSetName:configurationSet}:{}),Destination:{ToAddresses:[address]},Content:{Simple:{Subject:{Data:'ÀtriØ — Código de confirmação',Charset:'UTF-8'},Body:{Text:{Data:'Seu código é '+code+'. Válido por 5 minutos. Não compartilhe.',Charset:'UTF-8'}}}}});
  }},
- liveness:{async create(){
- const r=await send(rekognition,'CreateFaceLivenessSessionCommand',{Settings:{AuditImagesLimit:0}});
+ liveness:{async create(clientRequestToken){
+ if(typeof clientRequestToken!=='string'||!clientRequestToken||clientRequestToken.length>64)throw new Error('Missing liveness idempotency token');
+ const r=await send(rekognition,'CreateFaceLivenessSessionCommand',{ClientRequestToken:clientRequestToken,Settings:{AuditImagesLimit:0}});
  if(!r.SessionId)throw new Error('Session unavailable');return r.SessionId;
  },async result(id){
  const r=await send(rekognition,'GetFaceLivenessSessionResultsCommand',{SessionId:id});
- return {status:r.Status,confidence:r.Confidence??null};
+ if(r.SessionId!==id)throw new Error('Mismatched liveness result');
+ const confidence=Number.isFinite(r.Confidence)?r.Confidence:null;
+ return {status:r.Status,confidence,approved:r.Status==='SUCCEEDED'&&confidence!==null&&confidence>=livenessThreshold};
  }}
  };
 }

@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta
     name="referrer"
     content="no-referrer"
-  /><link rel="manifest" href="manifest.webmanifest" /><meta
+  /><link rel="manifest" href="manifest.webmanifest" /><link rel="stylesheet" href="./assets/liveness.css" /><meta
     name="theme-color"
     content="#0d2030"
   /><title>ÀtriØ | Visitante</title
@@ -98,20 +98,29 @@
     <button id="identity" hidden>Validar CPF e continuar</button>
     <section id="face" hidden>
       <h2>Prova de vida</h2>
-      <p>O componente de câmera será conectado ao AWS Face Liveness.</p>
+      <p>Confirme sua presença usando a câmera. A decisão final será consultada pelo servidor.</p>
+      <div id="face-widget"></div>
+      <button id="faceStart" type="button" hidden>Iniciar prova de vida</button>
+      <button id="faceRetry" type="button" hidden>Gerar nova sessão e tentar novamente</button>
+      <button id="faceCheck" type="button" hidden>Consultar resultado</button>
+      <p id="faceResult" role="status" hidden></p>
     </section>
   </main>
   <script type="module">
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
     const $ = (id) => document.getElementById(id);
     let channel = "email",
-      busy = false;
+      busy = false,
+      unmountLiveness;
     async function api(path, body) {
       const r = await fetch("/api/guest/" + path, {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
+        cache: "no-store",
+        redirect: "error",
+        referrerPolicy: "no-referrer",
       });
       if (!r.ok) throw Error("Não foi possível concluir esta etapa.");
       return r.json();
@@ -136,6 +145,57 @@
         "Confirme seu e-mail";
       $("code").value = "";
       $("status").textContent = "Solicite seu código de confirmação.";
+    }
+    function finishFaceResult(result) {
+      if (["CREATED", "IN_PROGRESS"].includes(result.status)) {
+        $("status").textContent = "A análise ainda está em andamento. Consulte novamente em instantes.";
+        $("faceCheck").hidden = false;
+        return false;
+      }
+      $("faceCheck").hidden = true;
+      if (result.status === "SUCCEEDED" && result.approved === true) {
+        unmountLiveness?.();
+        $("faceResult").textContent = "Prova de vida confirmada. As verificações foram concluídas; isso ainda não libera acesso físico à portaria.";
+        $("faceResult").hidden = false;
+        $("status").textContent = "Validação concluída.";
+        return true;
+      }
+      unmountLiveness?.();
+      $("faceResult").textContent = "Não foi possível confirmar a prova de vida. Gere uma nova sessão para tentar novamente.";
+      $("faceResult").hidden = false;
+      $("faceRetry").hidden = false;
+      $("status").textContent = "Prova de vida não confirmada.";
+      return true;
+    }
+    async function pollFaceResult() {
+      $("status").textContent = "Captura concluída. Aguardando resultado oficial da AWS…";
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      finishFaceResult(await api("liveness/finish", {}));
+    }
+    async function startFaceLiveness() {
+      $("faceStart").hidden = true;
+      $("faceRetry").hidden = true;
+      $("faceCheck").hidden = true;
+      $("faceResult").hidden = true;
+      unmountLiveness?.();
+      try {
+        const { sessionId } = await api("liveness/start", {});
+        if (typeof sessionId !== "string" || !sessionId) throw Error("Sessão de prova de vida indisponível.");
+        const { mountFaceLiveness } = await import("./assets/liveness.js");
+        unmountLiveness = mountFaceLiveness(
+          $("face-widget"),
+          sessionId,
+          pollFaceResult,
+          (message) => {
+            $("status").textContent = message;
+            $("faceRetry").hidden = false;
+          },
+        );
+        $("status").textContent = "Siga as instruções exibidas pela câmera.";
+      } catch (error) {
+        $("faceStart").hidden = false;
+        throw error;
+      }
     }
     const p = new URLSearchParams(location.hash.slice(1));
     const invitationId = p.get("id"),
@@ -222,7 +282,14 @@
         if (!r.verified) throw Error("Dados cadastrais não confirmados.");
         $("identity").hidden = true;
         $("face").hidden = false;
+        $("faceStart").hidden = false;
         $("status").textContent = "Identidade validada.";
+      });
+    $("faceStart").onclick = () => act(startFaceLiveness);
+    $("faceRetry").onclick = () => act(startFaceLiveness);
+    $("faceCheck").onclick = () =>
+      act(async () => {
+        finishFaceResult(await api("liveness/finish", {}));
       });
   </script>
 </html>

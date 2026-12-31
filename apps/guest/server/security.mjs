@@ -172,7 +172,7 @@ export function eligibleForProvisioning({ invitation, email, liveness, identity,
   const records = [email, liveness, identity, permission];
   return records.every(r => r && r.tenantId === invitation.tenantId && r.invitationId === invitation.invitationId)
     && email.verifiedAt != null && liveness.provider === 'aws' && liveness.status === 'approved'
-    && identity.provider === 'serpro' && identity.status === 'approved'
+    && identity.provider === 'datax' && identity.status === 'approved'
     && live(email, now) && live(liveness, now) && live(identity, now);
 }
 export function auditEvent({ type, tenantId, invitationId, outcome, now = Date.now() }) {
