@@ -68,3 +68,12 @@ test('AWS Face Liveness rejects mismatched result and validates configured thres
   await assert.rejects(aws.liveness.result('expected-session'), /mismatched/i);
   assert.throws(() => createAwsProviders({ ses: {}, rekognition: client, commands, fromEmail: 'noreply@example.test', livenessThreshold: 0 }), /threshold/i);
 });
+
+test('AWS reference bytes are transient only on approved authoritative result',async()=>{
+ const bytes=Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAIAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCSiiivHPaP/9k=','base64');
+ class GetFaceLivenessSessionResultsCommand {constructor(input){this.input=input}}
+ const result=async response=>createAwsProviders({ses:{},rekognition:{send:async()=>response},commands:{GetFaceLivenessSessionResultsCommand},fromEmail:'test@example.test',livenessThreshold:90}).liveness.result('synthetic');
+ const initial={SessionId:'synthetic',Status:'SUCCEEDED',Confidence:95};
+ assert.deepEqual((await result({...initial,ReferenceImage:{Bytes:bytes}})).referenceImageBytes,bytes);
+ for(const response of [{...initial,Confidence:89,ReferenceImage:{Bytes:bytes}},{...initial,Status:'FAILED',ReferenceImage:{Bytes:bytes}},{...initial,ReferenceImage:{S3Object:{Bucket:'test',Name:'x'}}},{...initial,ReferenceImage:{Bytes:new Uint8Array(256*1024+1)}}])assert.equal((await result(response)).referenceImageBytes,undefined);
+});

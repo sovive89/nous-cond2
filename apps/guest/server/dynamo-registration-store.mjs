@@ -6,14 +6,14 @@ export function createDynamoRegistrationStore({client,commands,tableName,resolve
  const send=(name,input)=>client.send(new commands[name](input));
  return {async withSession(session,fn){
  const auth=await resolveAuthorizedSession(session);
- if(!auth?.id||!auth.tenantId||!auth.invitationId||!auth.expectedFirstName||auth.expiresAt<=clock())throw new Error('Invalid session');
+ if(!auth?.id||!auth.tenantId||!auth.unitId||!auth.invitationId||!auth.expectedFirstName||auth.expiresAt<=clock())throw new Error('Invalid session');
  const Key={id:auth.id},lock=uuid();
  try{
- await send('PutCommand',{TableName:tableName,Item:{...Key,tenantId:auth.tenantId,invitationId:auth.invitationId,expectedFirstName:auth.expectedFirstName,stage:'INVITED',expiresAtSeconds:Math.ceil(auth.expiresAt/1000)},ConditionExpression:'attribute_not_exists(id)'});
+ await send('PutCommand',{TableName:tableName,Item:{...Key,tenantId:auth.tenantId,unitId:auth.unitId,invitationId:auth.invitationId,expectedFirstName:auth.expectedFirstName,stage:'INVITED',expiresAtSeconds:Math.ceil(auth.expiresAt/1000)},ConditionExpression:'attribute_not_exists(id)'});
  }catch(e){if(e.name!=='ConditionalCheckFailedException')throw e;}
  const acquired=await send('UpdateCommand',{TableName:tableName,Key,UpdateExpression:'SET #lock = :lock',ConditionExpression:'attribute_exists(id) AND attribute_not_exists(#lock) AND expiresAtSeconds > :now',ExpressionAttributeNames:{'#lock':'lock'},ExpressionAttributeValues:{':lock':lock,':now':Math.floor(clock()/1000)},ReturnValues:'ALL_NEW'});
  const record=acquired.Attributes;
- if(!record||record.tenantId!==auth.tenantId||record.invitationId!==auth.invitationId||record.expectedFirstName!==auth.expectedFirstName)throw new Error('Unavailable');
+ if(!record||record.tenantId!==auth.tenantId||record.unitId!==auth.unitId||record.invitationId!==auth.invitationId||record.expectedFirstName!==auth.expectedFirstName)throw new Error('Unavailable');
  let output;
  try{output=await fn(record);}catch(e){
  if(e.safeToUnlock===true) await send('UpdateCommand',{TableName:tableName,Key,UpdateExpression:'REMOVE #lock',ConditionExpression:'#lock = :lock',ExpressionAttributeNames:{'#lock':'lock'},ExpressionAttributeValues:{':lock':lock}});
@@ -21,7 +21,7 @@ export function createDynamoRegistrationStore({client,commands,tableName,resolve
  throw e;
  }
  const current=await resolveAuthorizedSession(session);
- if(!current||current.id!==auth.id||current.expiresAt<=clock())throw new Error('Session expired');
+ if(!current||current.id!==auth.id||current.tenantId!==auth.tenantId||current.unitId!==auth.unitId||current.invitationId!==auth.invitationId||current.expectedFirstName!==auth.expectedFirstName||current.expiresAt<=clock())throw new Error('Session expired');
  delete record.lock;
  await send('PutCommand',{TableName:tableName,Item:record,ConditionExpression:'#lock = :lock',ExpressionAttributeNames:{'#lock':'lock'},ExpressionAttributeValues:{':lock':lock}});
  return output;

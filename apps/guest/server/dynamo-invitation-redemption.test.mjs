@@ -7,7 +7,7 @@ import {createDynamoInvitationRedemption} from './dynamo-invitation-redemption.m
 function fixture(change={}){
  const now=1700000000000,secret=randomBytes(32),invitationId=randomUUID();
  const issued=issueInvitation({secret,tenantId:'synthetic',invitationId,now,expiresAt:now+60000});
- let record={...issued.record,pk:'INVITE#'+invitationId,sk:'META',endsAt:now+60000,...change};
+ let record={...issued.record,pk:'INVITE#'+invitationId,sk:'META',endsAt:now+60000,unitId:'unit',expectedFirstName:'joao',authorizationConfirmed:true,...change};
  const sessions=new Map();let writes=0,conflicts=0;
  class GetCommand{constructor(input){this.input=input}}
  class TransactWriteCommand{constructor(input){this.input=input}}
@@ -26,7 +26,7 @@ function fixture(change={}){
   sessions.set(put.Put.Item.pk,put.Put.Item);writes++;return {};
  }};
  const adapter=createDynamoInvitationRedemption({client,commands:{GetCommand,TransactWriteCommand},tableName:'synthetic',clock:()=>now});
- const transition=(r,token=issued.token)=>{const t=redeemInvitation({secret,record:r,token,now});return t&&r.endsAt>now?t:null};
+ const transition=(r,token=issued.token)=>{const t=redeemInvitation({secret,record:r,token,now});return t&&r.endsAt>now?{...t,session:{...t.session,expectedFirstName:r.expectedFirstName,unitId:r.unitId}}:null};
  return {adapter,invitationId,transition,issued,record:()=>record,sessions,writes:()=>writes,setConflicts:n=>{conflicts=n}};
 }
 test('valid: consumes once and stores only hashes',async()=>{const f=fixture();const r=await f.adapter.redeemAtomically(f.invitationId,f.transition);assert.ok(r?.sessionToken);assert.equal(f.writes(),1);assert.equal(f.sessions.size,1);assert.ok(!JSON.stringify([...f.sessions.values(),f.record()]).includes(r.sessionToken));assert.ok(!JSON.stringify(f.record()).includes(f.issued.token))});

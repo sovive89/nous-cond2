@@ -1,12 +1,12 @@
 {
   "id": "./",
-  "name": "CøndouZ — Cadastro de visitante",
-  "short_name": "CøndouZ",
+  "name": "KøndouZ — Cadastro de visitante",
+  "short_name": "KøndouZ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d2030",
-  "theme_color": "#0d2030",
+  "background_color": "#06111f",
+  "theme_color": "#06111f",
   "lang": "pt-BR",
   "icons": [
     {

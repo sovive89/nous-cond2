@@ -5,71 +5,88 @@
     content="no-referrer"
   /><link rel="manifest" href="manifest.webmanifest" /><link rel="stylesheet" href="./assets/liveness.css" /><meta
     name="theme-color"
-    content="#0d2030"
-  /><title>CøndouZ | Visitante</title
+    content="#06111f"
+  /><title>KøndouZ | Visitante</title
   ><style>
-    * {
-      box-sizing: border-box;
+    :root {
+      color-scheme: dark;
+      /* White-label: adjust these tenant palette tokens at deployment. */
+      --guest-bg: #06111f; --guest-card: #0d1b2d; --guest-field: #101f32;
+      --guest-accent: #ff9d1e; --guest-accent-strong: #ff7a18;
+      --guest-ink: #f4f8fc; --guest-muted: #b4c6d8; --guest-border: #334c65;
+      --guest-error: #ffb4ac; --guest-success: #8de9b0;
+      font: 16px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
-    body {
-      margin: 0;
-      background: #f3f5f6;
-      color: #182329;
-      font: 16px system-ui;
-    }
-    main {
-      max-width: 440px;
-      margin: 32px auto;
-      padding: 24px;
-      background: white;
-      border-radius: 20px;
-    }
-    h1 {
-      letter-spacing: 0.12em;
-    }
-    label {
-      display: block;
-      margin: 16px 0 6px;
-    }
-    input,
-    select,
-    button {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #aab5bc;
-      border-radius: 9px;
-      font: inherit;
-    }
-    button {
-      background: #173e40;
-      color: white;
-      border: 0;
-      margin-top: 14px;
-    }
-    button:disabled {
-      opacity: 0.5;
-    }
-    small {
-      color: #52636a;
-    }
-    .receipt {
-      border: 1px solid #d5dce1;
-      border-radius: 14px;
-      padding: 18px;
-    }
-    .receipt h2 { color: #175b3c; }
-    .receipt dt { margin-top: 12px; color: #52636a; font-size: 0.85rem; }
-    .receipt dd { margin: 3px 0 0; font-weight: 600; }
-    [hidden] {
-      display: none !important;
-    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 90% 0, #123349 0, transparent 36rem), var(--guest-bg); color: var(--guest-ink); }
+    .guest-shell { max-width: 480px; margin-inline: auto; padding: max(18px, env(safe-area-inset-top)) clamp(16px, 5vw, 28px) max(24px, env(safe-area-inset-bottom)); }
+    .guest-brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 28px; }
+    .guest-wordmark { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 800; letter-spacing: -.055em; }
+    .guest-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; color: var(--guest-accent); background: #152c42; border: 1px solid var(--guest-border); }
+    .guest-accent { color: var(--guest-accent); }
+    .guest-badge { border: 1px solid #3b5268; border-radius: 99px; color: var(--guest-muted); font-size: 11px; letter-spacing: .06em; font-weight: 700; padding: 6px 9px; white-space: nowrap; text-transform: uppercase; }
+    .guest-eyebrow { color: var(--guest-accent); font-weight: 700; letter-spacing: .12em; font-size: .72rem; text-transform: uppercase; margin: 0 0 8px; }
+    .guest-shell h1 { font-size: clamp(1.8rem, 8vw, 2.45rem); line-height: 1.12; letter-spacing: -.04em; margin: 0; max-width: 14ch; }
+    .guest-intro { color: var(--guest-muted); font-size: .95rem; margin: 12px 0 24px; }
+    .guest-steps { list-style: none; padding: 0; margin: 0 0 18px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; text-align: center; }
+    .guest-steps li { min-width: 0; font-size: .64rem; color: var(--guest-muted); }
+    .guest-steps span { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; margin: 0 auto 6px; border: 1px solid var(--guest-border); background: var(--guest-field); font-size: .78rem; font-weight: 700; }
+    .guest-steps li[aria-current="step"] { color: var(--guest-accent); font-weight: 700; }
+    .guest-steps li[aria-current="step"] span { border-color: var(--guest-accent); color: #201200; background: var(--guest-accent); box-shadow: 0 0 18px #ff9d1e35; }
+    .guest-card { border: 1px solid var(--guest-border); background: linear-gradient(145deg,#172b40, var(--guest-card) 66%); border-radius: 22px; box-shadow: 0 20px 45px #0004; padding: clamp(18px, 5vw, 26px); min-width: 0; }
+    .guest-card h2 { font-size: 1.25rem; letter-spacing: -.02em; margin: 12px 0 6px; }
+    .guest-status { display: flex; align-items: flex-start; gap: 10px; background: #0a1728; border: 1px solid #334c65; padding: 13px; border-radius: 13px; margin: 0 0 4px; overflow-wrap: anywhere; }
+    .guest-status::before { content: ""; width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; margin-top: 8px; background: var(--guest-accent); box-shadow: 0 0 10px #ff9d1e50; }
+    .guest-status[data-tone="error"] { color: var(--guest-error); border-color: #94524f; }
+    .guest-status[data-tone="error"]::before { background: var(--guest-error); box-shadow: none; }
+    .guest-status[data-tone="success"] { color: var(--guest-success); border-color: #41745a; }
+    .guest-status[data-tone="success"]::before { background: var(--guest-success); box-shadow: none; }
+    .guest-card[aria-busy="true"] .guest-status::before { animation: guest-pulse 1s infinite alternate; }
+    @keyframes guest-pulse { from { opacity: .35; } to { opacity: 1; } }
+    #registration label, #otp label { display: block; margin: 18px 0 7px; font-weight: 650; font-size: .88rem; }
+    #registration input, #registration select, #otp input, #registration button, #verification button, #accept, #identity, #faceStart, #faceRetry, #faceCheck { font: inherit; width: 100%; min-height: 48px; border-radius: 12px; }
+    #registration input, #registration select, #otp input { color: var(--guest-ink); background: var(--guest-field); border: 1px solid var(--guest-border); padding: 12px; }
+    #registration button, #verification button, #accept, #identity, #faceStart, #faceRetry, #faceCheck { color: #241401; background: linear-gradient(110deg,var(--guest-accent),var(--guest-accent-strong)); border: 0; font-weight: 750; padding: 12px; margin-top: 16px; cursor: pointer; }
+    #guest-card button:disabled:not(#face-widget *) { opacity: .55; cursor: wait; }
+    /* Only decorate our controls; leave the AWS Liveness widget intact. */
+    #face-widget { margin-top: 14px; overflow: hidden; }
+    #face-widget:empty { margin: 0; }
+    .guest-card button:focus-visible, .guest-card input:focus-visible, .guest-card select:focus-visible, .guest-card a:focus-visible { outline: 3px solid var(--guest-accent); outline-offset: 3px; }
+    .guest-demo-link { display: flex; align-items: center; gap: 10px; margin-top: 14px; border: 1px solid var(--guest-border); border-radius: 12px; color: var(--guest-ink); padding: 13px 14px; font-weight: 700; text-decoration: none; line-height: 1.35; min-height: 48px; }
+    .guest-demo-link::after { content: '›'; color: var(--guest-accent); font-size: 1.35rem; margin-left: auto; }
+    .guest-card p:not(.guest-status) { color: var(--guest-muted); }
+    .receipt { border: 1px solid #41745a; border-radius: 16px; padding: 18px; margin-top: 18px; }
+    .receipt h2 { color: var(--guest-success); margin-top: 0; }
+    .receipt dt { margin-top: 12px; color: var(--guest-muted); font-size: .85rem; }
+    .receipt dd { margin: 3px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+    .guest-note { display: flex; gap: 10px; align-items: flex-start; color: var(--guest-muted); margin-top: 16px; border: 1px solid var(--guest-border); border-radius: 15px; padding: 13px; font-size: .8rem; }
+    .guest-note svg { flex: 0 0 18px; color: var(--guest-accent); margin-top: 2px; }
+    .guest-footer { text-align: center; color: var(--guest-muted); margin-top: 30px; font-size: .73rem; letter-spacing: .09em; }
+    .guest-footer strong { color: var(--guest-ink); }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { .guest-card[aria-busy="true"] .guest-status::before { animation: none; } }
   </style>
-  <main>
-    <h1>CøndouZ</h1>
-    <h2>Cadastro de visitante</h2>
-    <small>Confirme seus dados para continuar.</small>
-    <p id="status" role="status">Abra o convite recebido.</p>
-    <a id="simulate" hidden href="./simular.html">Simular um convite até a prova de vida</a>
+  <main class="guest-shell">
+    <header class="guest-brand">
+      <div class="guest-wordmark" aria-label="KøndouZ">
+        <span class="guest-mark" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7M5 9v11h14V9"/><rect x="9" y="12" width="6" height="5" rx="1"/><path d="M10 12v-1a2 2 0 0 1 4 0v1"/></svg></span>
+        <span>K<span class="guest-accent">ø</span>ndou<span class="guest-accent">Z</span></span>
+      </div>
+      <span class="guest-badge">Visitante</span>
+    </header>
+    <p class="guest-eyebrow">Portal de acesso</p>
+    <h1>Cadastro de visitante</h1>
+    <p class="guest-intro">Confirme seu convite e acompanhe as etapas de identificação para a sua visita.</p>
+    <ol class="guest-steps" aria-label="Etapas do cadastro">
+      <li aria-current="step"><span>1</span>Convite</li>
+      <li><span>2</span>Cadastro</li>
+      <li><span>3</span>Validação</li>
+      <li><span>4</span>Prova de vida</li>
+      <li><span>5</span>Conclusão</li>
+    </ol>
+    <section id="guest-card" class="guest-card" aria-label="Identificação do visitante" aria-busy="false">
+    <p id="status" class="guest-status" role="status" aria-live="polite">Abra o convite recebido.</p>
+    <a id="simulate" class="guest-demo-link" hidden href="./fluxo.html?demo=1">Explorar simulação de convite</a>
     <button id="accept" type="button" hidden>Abrir convite</button>
     <div id="challenge"></div>
     <form id="registration" hidden>
@@ -125,8 +142,19 @@
       </dl>
       <small>Este comprovante não autoriza acesso físico ao condomínio.</small>
     </section>
+    </section>
+    <aside class="guest-note" aria-label="Informação de acesso">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 22S3 17 3 10V5l9-3 9 3v5c0 7-9 12-9 12Z"/><path d="m8 12 3 3 5-6"/></svg>
+      <span>O convite é individual. Concluir a identificação não autoriza, por si só, o acesso físico ao condomínio.</span>
+    </aside>
+    <footer class="guest-footer">Powered by <strong>NØUS</strong></footer>
   </main>
   <script type="module">
+    // The existing Amplify /convite rewrite serves this file. Preserve the URL
+    // fragment client-side until the new visitor entry validates it.
+    if (location.pathname.replace(/\/$/, "").endsWith("/convite")) {
+      location.replace("./fluxo.html" + location.search + location.hash);
+    } else {
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
     const $ = (id) => document.getElementById(id);
     let channel = "email",
@@ -148,16 +176,34 @@
     async function act(fn) {
       if (busy) return;
       busy = true;
+      $("guest-card").setAttribute("aria-busy", "true");
+      $("status").removeAttribute("data-tone");
       document.querySelectorAll("button").forEach((b) => (b.disabled = true));
       try {
         await fn();
       } catch (e) {
         $("status").textContent = e.message;
+        $("status").dataset.tone = "error";
       } finally {
         busy = false;
+        $("guest-card").setAttribute("aria-busy", "false");
         document.querySelectorAll("button").forEach((b) => (b.disabled = false));
       }
     }
+    // Presentation only: reflect existing visible server-driven flow.
+    function renderGuestStage() {
+      const step = !$("receipt").hidden ? 4 : !$("face").hidden ? 3 :
+        (!$("verification").hidden || !$("identity").hidden) ? 2 : !$("registration").hidden ? 1 : 0;
+      document.querySelectorAll(".guest-steps li").forEach((item, index) => {
+        if (index === step) item.setAttribute("aria-current", "step");
+        else item.removeAttribute("aria-current");
+      });
+    }
+    const stageObserver = new MutationObserver(renderGuestStage);
+    ["registration", "verification", "identity", "face", "receipt"].forEach(id =>
+      stageObserver.observe($(id), { attributes: true, attributeFilter: ["hidden"] })
+    );
+    renderGuestStage();
     function verify(c) {
       channel = c;
       $("verification").hidden = false;
@@ -181,6 +227,7 @@
         $("otp").reset();
         $("receipt").hidden = false;
         $("status").textContent = "Validação concluída.";
+        $("status").dataset.tone = "success";
         $("receiptTitle").focus();
         return true;
       }
@@ -189,6 +236,7 @@
       $("faceResult").hidden = false;
       $("faceRetry").hidden = false;
       $("status").textContent = "Prova de vida não confirmada.";
+      $("status").dataset.tone = "error";
       return true;
     }
     async function pollFaceResult() {
@@ -212,6 +260,7 @@
           pollFaceResult,
           (message) => {
             $("status").textContent = message;
+            $("status").dataset.tone = "error";
             $("faceRetry").hidden = false;
           },
         );
@@ -273,6 +322,7 @@
         ? "Link inválido. Solicite outro convite."
         : "Abra o link recebido no convite.";
       $("simulate").hidden = !!p.toString();
+      if (p.toString()) $("status").dataset.tone = "error";
     }
     $("registration").onsubmit = (e) => {
       e.preventDefault();
@@ -315,5 +365,6 @@
       act(async () => {
         finishFaceResult(await api("liveness/finish", {}));
       });
+    }
   </script>
 </html>

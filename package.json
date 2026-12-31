@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
+    "prebuild": "npm run build:guest-liveness && node scripts/copy-guest-liveness.mjs",
     "build": "vite build",
     "build:guest-liveness": "vite build --config apps/guest/registration/vite.config.ts",
     "build:dev": "vite build --mode development",
@@ -14,7 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:guest": "node --test apps/guest/server/*.test.mjs apps/guest/tests/*.test.mjs",
-    "check:guest": "npm run test:guest && npm run build:guest-liveness && npm run build"
+    "check:guest": "npm run test:guest && npm run build"
   },
   "overrides": {
     "rolldown": "1.2.1",

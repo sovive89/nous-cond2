@@ -11,6 +11,9 @@ frontend:
         - npm run test:guest
         - NITRO_PRESET=aws_amplify npm run build
         - test -f .amplify-hosting/deploy-manifest.json
+        - test -s .amplify-hosting/static/convite.html
+        - test -s .amplify-hosting/static/assets/liveness.js
+        - test -s .amplify-hosting/static/assets/liveness.css
   artifacts:
     baseDirectory: .amplify-hosting
     files:

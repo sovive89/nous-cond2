@@ -1,3 +1,5 @@
+import {MAX_REFERENCE_JPEG_BYTES} from './liveness-reference.mjs';
+
 // Inject AWS SDK v3 clients and command constructors at composition root.
 // No credentials are accepted from the browser.
 export function createAwsProviders({ses,rekognition,commands,fromEmail,configurationSet,livenessThreshold}) {
@@ -17,7 +19,10 @@ export function createAwsProviders({ses,rekognition,commands,fromEmail,configura
  const r=await send(rekognition,'GetFaceLivenessSessionResultsCommand',{SessionId:id});
  if(r.SessionId!==id)throw new Error('Mismatched liveness result');
  const confidence=Number.isFinite(r.Confidence)?r.Confidence:null;
- return {status:r.Status,confidence,approved:r.Status==='SUCCEEDED'&&confidence!==null&&confidence>=livenessThreshold};
+ const approved=r.Status==='SUCCEEDED'&&confidence!==null&&confidence>=livenessThreshold;
+ // Only direct Bytes from the trusted result. Never fetch an external S3 URL.
+ const bytes=r.ReferenceImage?.Bytes;
+ return {status:r.Status,confidence,approved,...(approved&&bytes instanceof Uint8Array&&bytes.length<=MAX_REFERENCE_JPEG_BYTES?{referenceImageBytes:bytes}:{})};
  }}
  };
 }
