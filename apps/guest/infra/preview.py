@@ -106,10 +106,10 @@ def handler(event, context):
             return redeem_demo(service.store.table, data['demo'], now)
         if 'demo' in data or 'token' not in data:
             return guest_response(403, error='invalid_invitation')
-        service.validate({'token': data['token']})
-        # This deployment is preview-only. A real invitation remains unconsumed
-        # until the protected registration service and its providers are mounted.
-        return guest_response(503, error='registration_unavailable')
+        # Fail closed until a deployed consumer can resolve the session cookie.
+        if os.environ.get('REAL_REDEEM_ENABLED') != 'true':
+            return guest_response(503, error='registration_unavailable')
+        return _original_handler(event, context)
     except APIError:
         return guest_response(403, error='invalid_invitation')
     except (ValueError, TypeError):
