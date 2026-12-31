@@ -76,7 +76,7 @@ class DynamoStore:
             'expiresAt': expiry * 1000, 'revokedAt': None,
             'status': 'ACTIVE', 'created_at': now,
         }
-        self.table.meta.client.transact_write_items(TransactItems=[
+        boto3.client('dynamodb').transact_write_items(TransactItems=[
             {'Update': {'TableName': self.table.name, 'Key': {'pk': {'S': 'INVITE#' + invitation_id}, 'sk': {'S': 'META'}},
                 'UpdateExpression': 'SET #status = :used, used_at = :now',
                 'ConditionExpression': '#status = :active AND token_hash = :hash AND expires_at > :now',
