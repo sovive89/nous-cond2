@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#06111f" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'"
+    />
+    <title>ÀtriØ · Convite de teste</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="simular.css" />
+    <script src="simular.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">Àtri<span>Ø</span></div>
+        <span class="pill">Simulação</span>
+      </header>
+      <div class="line"><span id="actor">Morador</span><span id="count">1 de 7</span></div>
+      <progress id="progress" max="7" value="1" aria-label="Etapa"></progress>
+      <section id="view" aria-live="polite"></section>
+      <p id="error" role="alert" hidden></p>
+      <button type="button" id="again" class="secondary" hidden>Recomeçar</button>
+      <footer>Dados fictícios · Sem autorização de entrada</footer>
+      <noscript>Ative o JavaScript para simular o convite.</noscript>
+    </main>
+  </body>
+</html>

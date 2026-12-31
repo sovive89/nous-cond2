@@ -18,6 +18,7 @@ export function AccessInvitationsPage() {
   const [showFavorites, setShowFavorites] = useState(false);
   const [preview, setPreview] = useState(false);
   const provider = type === 'provider';
+  const previewOrigin = 'https://dev.d2n9t6fv0ukdbz.amplifyapp.com';
   const validation = accessValidation(type, start, end, company, name, maintenance, service);
   const saved = favorites.some(n => n.toLocaleLowerCase() === name.trim().toLocaleLowerCase());
   const matches = favorites.filter(n => n.toLocaleLowerCase().includes(name.trim().toLocaleLowerCase()));
@@ -50,7 +51,7 @@ export function AccessInvitationsPage() {
       {validation && start && <p role="alert" className="text-xs text-danger">{validation}</p>}
       <Button className="min-h-12 w-full rounded-xl" disabled={!!validation || !name.trim()} onClick={() => setPreview(true)}><Link2 className="size-4"/>{provider ? 'Preparar cadastro' : 'Preparar link de convite'}</Button>
       <p className="text-xs text-muted-foreground">Demonstração: favoritos locais; nenhum acesso físico autorizado.</p>
-      {preview && <div role="status" className="rounded-xl border border-primary/25 p-3 text-sm"><strong>{name}</strong><p className="mt-1 text-xs">{provider ? 'Cadastro preparado. Integração com portaria pendente.' : 'Convite preparado. A emissão do link seguro e a PWA de cadastro e prova de vida dependem da integração com o servidor.'}</p></div>}
+      {preview && <div role="status" className="rounded-xl border border-primary/25 p-3 text-sm"><strong>{name}</strong><p className="mt-1 text-xs">{provider ? 'Cadastro preparado. Integração com portaria pendente.' : 'Prévia local. A simulação usa dados fictícios e não compartilha os dados acima.'}</p>{!provider && <a className="mt-3 inline-flex min-h-11 items-center text-primary underline" href={previewOrigin + '/simular.html'} referrerPolicy="no-referrer">Simular convite até a prova de vida</a>}</div>}
     </section>
   </main></DemoLayout>;
 }
