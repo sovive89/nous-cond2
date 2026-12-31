@@ -12,7 +12,9 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:guest": "node --test apps/guest/server/*.test.mjs apps/guest/tests/*.test.mjs",
+    "check:guest": "npm run test:guest && npm run build:guest-liveness && npm run build"
   },
   "overrides": {
     "rolldown": "1.2.1",
