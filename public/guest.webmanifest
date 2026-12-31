@@ -1,0 +1,12 @@
+{
+  "id": "/cadastro-visitante",
+  "name": "NØUS — Cadastro de visitante",
+  "short_name": "NØUS Visitante",
+  "start_url": "/cadastro-visitante",
+  "scope": "/cadastro-visitante",
+  "display": "standalone",
+  "background_color": "#06111F",
+  "theme_color": "#06111F",
+  "lang": "pt-BR",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

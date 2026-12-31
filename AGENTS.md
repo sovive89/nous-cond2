@@ -35,3 +35,5 @@ use the editor.
 - The current release is frontend-only: local demonstration data is the source of truth, with no backend or realtime calls unless the user explicitly requests them later.
 - The first release uses clearly labeled demonstration content and does not present unconnected AI, IoT, emergency, booking or access-control actions as operational.
 - PWA support is manifest-only: no service worker or offline cache unless offline use is explicitly requested.
+
+- The guest registration UI lives in src/components/guest with its own /cadastro-visitante route and manifest; keep it separate from resident screens and never treat demo transitions as verified identity or physical access.

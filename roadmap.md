@@ -20,7 +20,7 @@
 
 ## Etapa futura — adiada pelo usuário
 
-- Interface PWA separada do visitante, aberta por link: aproveitar dados dos favoritos salvos sem repetir formulário; pedir dados pessoais apenas quando necessário. Não desenvolver agora.
+- Cadastro PWA separado do visitante autorizado em 31/12/2026; reaproveitamento real de favoritos ainda depende da integração futura.
 
 ## Correção atual
 
@@ -40,3 +40,10 @@
 - [x] Aplicar período de hóspede, visitante até 24 horas e prestador somente com entrada, empresa e nome.
 - [x] Verificar os três fluxos e manter métodos de verificação indefinidos.
 - [x] Completar prestador com nome completo, tipos de manutenção/serviço e entrada das 8h às 18h; edição administrativa futura.
+
+## Cadastro do visitante — solicitação atual
+
+- [ ] Criar página separada com captcha antes dos dados, nome completo, RG ou CPF, e-mail e nascimento.
+- [ ] Verificar a sequência demonstrativa e validação dos dados sem aprovar identidade real.
+- [ ] Conectar captcha, API cadastral e AWS reais: aguarda escolha da API e configuração do serviço de convites/credenciais.
+- [ ] Transferir código para Sovive89/nous-cond2: aguarda confirmação do usuário sobre acesso público; não alterar sincronização automática.

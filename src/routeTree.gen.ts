@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AcessosRouteImport } from './routes/acessos'
 import { Route as AdministracaoRouteImport } from './routes/administracao'
 import { Route as AtendenteRouteImport } from './routes/atendente'
+import { Route as CadastroVisitanteRouteImport } from './routes/cadastro-visitante'
 import { Route as EncomendasRouteImport } from './routes/encomendas'
 import { Route as FamiliaRouteImport } from './routes/familia'
 import { Route as MuralRouteImport } from './routes/mural'
@@ -41,6 +42,11 @@ const AdministracaoRoute = AdministracaoRouteImport.update({
 const AtendenteRoute = AtendenteRouteImport.update({
   id: '/atendente',
   path: '/atendente',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastroVisitanteRoute = CadastroVisitanteRouteImport.update({
+  id: '/cadastro-visitante',
+  path: '/cadastro-visitante',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EncomendasRoute = EncomendasRouteImport.update({
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/acessos': typeof AcessosRoute
   '/administracao': typeof AdministracaoRoute
   '/atendente': typeof AtendenteRoute
+  '/cadastro-visitante': typeof CadastroVisitanteRoute
   '/encomendas': typeof EncomendasRoute
   '/familia': typeof FamiliaRoute
   '/mural': typeof MuralRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/acessos': typeof AcessosRoute
   '/administracao': typeof AdministracaoRoute
   '/atendente': typeof AtendenteRoute
+  '/cadastro-visitante': typeof CadastroVisitanteRoute
   '/encomendas': typeof EncomendasRoute
   '/familia': typeof FamiliaRoute
   '/mural': typeof MuralRoute
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/acessos': typeof AcessosRoute
   '/administracao': typeof AdministracaoRoute
   '/atendente': typeof AtendenteRoute
+  '/cadastro-visitante': typeof CadastroVisitanteRoute
   '/encomendas': typeof EncomendasRoute
   '/familia': typeof FamiliaRoute
   '/mural': typeof MuralRoute
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/acessos'
     | '/administracao'
     | '/atendente'
+    | '/cadastro-visitante'
     | '/encomendas'
     | '/familia'
     | '/mural'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/acessos'
     | '/administracao'
     | '/atendente'
+    | '/cadastro-visitante'
     | '/encomendas'
     | '/familia'
     | '/mural'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/acessos'
     | '/administracao'
     | '/atendente'
+    | '/cadastro-visitante'
     | '/encomendas'
     | '/familia'
     | '/mural'
@@ -188,6 +200,7 @@ export interface RootRouteChildren {
   AcessosRoute: typeof AcessosRoute
   AdministracaoRoute: typeof AdministracaoRoute
   AtendenteRoute: typeof AtendenteRoute
+  CadastroVisitanteRoute: typeof CadastroVisitanteRoute
   EncomendasRoute: typeof EncomendasRoute
   FamiliaRoute: typeof FamiliaRoute
   MuralRoute: typeof MuralRoute
@@ -227,6 +240,13 @@ declare module '@tanstack/react-router' {
       path: '/atendente'
       fullPath: '/atendente'
       preLoaderRoute: typeof AtendenteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastro-visitante': {
+      id: '/cadastro-visitante'
+      path: '/cadastro-visitante'
+      fullPath: '/cadastro-visitante'
+      preLoaderRoute: typeof CadastroVisitanteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/encomendas': {
@@ -300,6 +320,7 @@ const rootRouteChildren: RootRouteChildren = {
   AcessosRoute: AcessosRoute,
   AdministracaoRoute: AdministracaoRoute,
   AtendenteRoute: AtendenteRoute,
+  CadastroVisitanteRoute: CadastroVisitanteRoute,
   EncomendasRoute: EncomendasRoute,
   FamiliaRoute: FamiliaRoute,
   MuralRoute: MuralRoute,
