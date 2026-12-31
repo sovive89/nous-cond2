@@ -75,16 +75,7 @@
         <option value="F">Feminino</option>
         <option value="O">Outro</option></select
       ><label for="cpf">CPF</label
-      ><input id="cpf" name="cpf" inputmode="numeric" required maxlength="14" /><label for="phone"
-        >Celular com DDD</label
-      ><input
-        id="phone"
-        name="phone"
-        type="tel"
-        autocomplete="tel"
-        required
-        placeholder="+5561999999999"
-      /><label for="email">E-mail</label
+      ><input id="cpf" name="cpf" inputmode="numeric" required maxlength="14" /><label for="email">E-mail</label
       ><input id="email" name="email" type="email" autocomplete="email" required /><button>
         Continuar
       </button>
@@ -113,7 +104,7 @@
   <script type="module">
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
     const $ = (id) => document.getElementById(id);
-    let channel = "phone",
+    let channel = "email",
       busy = false;
     async function api(path, body) {
       const r = await fetch("/api/guest/" + path, {
@@ -142,7 +133,7 @@
       channel = c;
       $("verification").hidden = false;
       $("channelTitle").textContent =
-        c === "phone" ? "Confirme seu celular" : "Confirme seu e-mail";
+        "Confirme seu e-mail";
       $("code").value = "";
       $("status").textContent = "Solicite seu código de confirmação.";
     }
@@ -203,11 +194,9 @@
       e.preventDefault();
       act(async () => {
         const data = Object.fromEntries(new FormData(e.target));
-        data.phone = data.phone.replace(/[^+0-9]/g, "");
-        if (!data.phone.startsWith("+")) data.phone = "+55" + data.phone;
         await api("register", data);
         e.target.hidden = true;
-        verify("phone");
+        verify("email");
       });
     };
     $("send").onclick = () =>
@@ -220,11 +209,10 @@
       act(async () => {
         const r = await api("otp/verify", { channel, code: $("code").value });
         if (!r.verified) throw Error("Código inválido ou expirado.");
-        if (channel === "phone") verify("email");
-        else {
+        {
           $("verification").hidden = true;
           $("identity").hidden = false;
-          $("status").textContent = "Contatos confirmados.";
+          $("status").textContent = "E-mail confirmado.";
         }
       });
     };

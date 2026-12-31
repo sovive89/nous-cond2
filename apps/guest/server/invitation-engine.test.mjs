@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
-import {createInvitationEngine} from './invitation-engine.mjs';
+import {createInvitationEngine,matchesInvitedFirstName} from './invitation-engine.mjs';
 
 function fixture(){
   const records=new Map(), sessions=[], events=[];
@@ -34,6 +34,9 @@ test('concurrent redemption has one winner',async()=>{
   const results=await Promise.all([f.engine.redeem(redeemArgs(inv)),f.engine.redeem(redeemArgs(inv))]);
   assert.equal(results.filter(Boolean).length,1);
   assert.equal(f.sessions.length,1);
+  assert.equal(f.sessions[0].expectedFirstName,'joao');
+  assert.equal(f.sessions[0].unitId,'1');
+  assert.equal(f.sessions[0].tenantId,'a');
   assert.match(results.find(Boolean).cookie,/HttpOnly/);
 });
 test('owner can revoke and expired or revoked links fail',async()=>{
@@ -52,3 +55,5 @@ test('visitor duration and provider links are rejected',async()=>{
 });
 
 test('requires explicit authorization and first name',async()=>{const f=fixture();await assert.rejects(f.engine.create({...f.args,confirmed:false}));await assert.rejects(f.engine.create({...f.args,firstName:'João Silva'}));const inv=await f.engine.create(f.args);assert.equal(f.records.get(inv.invitationId).expectedFirstName,'joao');});
+
+test('matches only the invited first name after normalization',()=>{const invite={expectedFirstName:'joao'};assert.equal(matchesInvitedFirstName(invite,'João Silva'),true);assert.equal(matchesInvitedFirstName(invite,'JOAO Silva'),true);assert.equal(matchesInvitedFirstName(invite,'Pedro João'),false);assert.equal(matchesInvitedFirstName({},'João Silva'),false);});
