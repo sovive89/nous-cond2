@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "ÀtriØ — Cadastro de visitante",
+  "short_name": "ÀtriØ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d2030",
+  "theme_color": "#0d2030",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

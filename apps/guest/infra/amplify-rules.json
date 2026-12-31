@@ -1,0 +1,22 @@
+[
+  {
+    "source": "/api/guest/demo",
+    "target": "https://ypvl8e3iuj.execute-api.us-east-1.amazonaws.com/v1/invitations/demo",
+    "status": "200"
+  },
+  {
+    "source": "/api/guest/redeem",
+    "target": "https://ypvl8e3iuj.execute-api.us-east-1.amazonaws.com/v1/invitations/redeem",
+    "status": "200"
+  },
+  {
+    "source": "/api/guest/validate",
+    "target": "https://ypvl8e3iuj.execute-api.us-east-1.amazonaws.com/v1/invitations/validate",
+    "status": "200"
+  },
+  {
+    "source": "/convite",
+    "target": "/index.html",
+    "status": "200"
+  }
+]

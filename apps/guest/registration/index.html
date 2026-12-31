@@ -1,15 +1,240 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>ÀtriØ | Visitante</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#182329;font:16px system-ui}main{max-width:440px;margin:32px auto;padding:24px;background:white;border-radius:20px}h1{letter-spacing:.12em}label{display:block;margin:16px 0 6px}input,select,button{width:100%;padding:13px;border:1px solid #aab5bc;border-radius:9px;font:inherit}button{background:#173e40;color:white;border:0;margin-top:14px}button:disabled{opacity:.5}small{color:#52636a} [hidden]{display:none!important}
-</style><main><h1>ÀtriØ</h1><h2>Cadastro de visitante</h2><small>Confirme seus dados para continuar.</small><p id="status" role="status">Validando convite…</p><form id="registration" hidden><label for="name">Nome completo</label><input id="name" name="name" autocomplete="name" required maxlength="160"><label for="gender">Gênero</label><select id="gender" name="gender" required><option value="">Selecione</option><option value="M">Masculino</option><option value="F">Feminino</option><option value="O">Outro</option></select><label for="cpf">CPF</label><input id="cpf" name="cpf" inputmode="numeric" required maxlength="14"><label for="phone">Celular com DDD</label><input id="phone" name="phone" type="tel" autocomplete="tel" required placeholder="+5561999999999"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" required><button>Continuar</button></form><section id="verification" hidden><h2 id="channelTitle"></h2><button id="send">Enviar código</button><form id="otp"><label for="code">Código de seis dígitos</label><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required maxlength="6"><button>Confirmar código</button></form></section><button id="identity" hidden>Validar CPF e continuar</button><section id="face" hidden><h2>Prova de vida</h2><p>O componente de câmera será conectado ao AWS Face Liveness.</p></section></main><script type="module">
-const $=id=>document.getElementById(id);
-let channel='phone',busy=false;
-async function api(path,body){const r=await fetch('/api/guest/'+path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error('Não foi possível concluir esta etapa.');return r.json()}
-async function act(fn){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){$('status').textContent=e.message}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}}
-function verify(c){channel=c;$('verification').hidden=false;$('channelTitle').textContent=c==='phone'?'Confirme seu celular':'Confirme seu e-mail';$('code').value='';$('status').textContent='Solicite seu código de confirmação.'}
-const p=new URLSearchParams(location.hash.slice(1));const invitationId=p.get('id'),token=p.get('token');history.replaceState(null,'',location.pathname);
-if(invitationId&&token){act(async()=>{await api('redeem',{invitationId,token});$('registration').hidden=false;$('status').textContent='Convite validado.'})}else{$('status').textContent='Abra o link recebido no convite.'}
-$('registration').onsubmit=e=>{e.preventDefault();act(async()=>{const data=Object.fromEntries(new FormData(e.target));data.phone=data.phone.replace(/[^+0-9]/g,'');if(!data.phone.startsWith('+'))data.phone='+55'+data.phone;await api('register',data);e.target.hidden=true;verify('phone')})};
-$('send').onclick=()=>act(async()=>{await api('otp/send',{channel});$('status').textContent='Código enviado.'});
-$('otp').onsubmit=e=>{e.preventDefault();act(async()=>{const r=await api('otp/verify',{channel,code:$('code').value});if(!r.verified)throw Error('Código inválido ou expirado.');if(channel==='phone')verify('email');else{$('verification').hidden=true;$('identity').hidden=false;$('status').textContent='Contatos confirmados.'}})};
-$('identity').onclick=()=>act(async()=>{const r=await api('identity/verify',{});if(!r.verified)throw Error('Dados cadastrais não confirmados.');$('identity').hidden=true;$('face').hidden=false;$('status').textContent='Identidade validada.'});
-</script></html>
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta
+    name="referrer"
+    content="no-referrer"
+  /><link rel="manifest" href="manifest.webmanifest" /><meta
+    name="theme-color"
+    content="#0d2030"
+  /><title>ÀtriØ | Visitante</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f5f6;
+      color: #182329;
+      font: 16px system-ui;
+    }
+    main {
+      max-width: 440px;
+      margin: 32px auto;
+      padding: 24px;
+      background: white;
+      border-radius: 20px;
+    }
+    h1 {
+      letter-spacing: 0.12em;
+    }
+    label {
+      display: block;
+      margin: 16px 0 6px;
+    }
+    input,
+    select,
+    button {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #aab5bc;
+      border-radius: 9px;
+      font: inherit;
+    }
+    button {
+      background: #173e40;
+      color: white;
+      border: 0;
+      margin-top: 14px;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    small {
+      color: #52636a;
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+  <main>
+    <h1>ÀtriØ</h1>
+    <h2>Cadastro de visitante</h2>
+    <small>Confirme seus dados para continuar.</small>
+    <p id="status" role="status">Abra o convite recebido.</p>
+    <a id="simulate" hidden href="./simular.html">Simular um convite até a prova de vida</a>
+    <button id="accept" type="button" hidden>Abrir convite</button>
+    <div id="challenge"></div>
+    <form id="registration" hidden>
+      <label for="name">Nome completo</label
+      ><input id="name" name="name" autocomplete="name" required maxlength="160" /><label
+        for="gender"
+        >Gênero</label
+      ><select id="gender" name="gender" required>
+        <option value="">Selecione</option>
+        <option value="M">Masculino</option>
+        <option value="F">Feminino</option>
+        <option value="O">Outro</option></select
+      ><label for="cpf">CPF</label
+      ><input id="cpf" name="cpf" inputmode="numeric" required maxlength="14" /><label for="phone"
+        >Celular com DDD</label
+      ><input
+        id="phone"
+        name="phone"
+        type="tel"
+        autocomplete="tel"
+        required
+        placeholder="+5561999999999"
+      /><label for="email">E-mail</label
+      ><input id="email" name="email" type="email" autocomplete="email" required /><button>
+        Continuar
+      </button>
+    </form>
+    <section id="verification" hidden>
+      <h2 id="channelTitle"></h2>
+      <button id="send">Enviar código</button>
+      <form id="otp">
+        <label for="code">Código de seis dígitos</label
+        ><input
+          id="code"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          pattern="[0-9]{6}"
+          required
+          maxlength="6"
+        /><button>Confirmar código</button>
+      </form>
+    </section>
+    <button id="identity" hidden>Validar CPF e continuar</button>
+    <section id="face" hidden>
+      <h2>Prova de vida</h2>
+      <p>O componente de câmera será conectado ao AWS Face Liveness.</p>
+    </section>
+  </main>
+  <script type="module">
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+    const $ = (id) => document.getElementById(id);
+    let channel = "phone",
+      busy = false;
+    async function api(path, body) {
+      const r = await fetch("/api/guest/" + path, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!r.ok) throw Error("Não foi possível concluir esta etapa.");
+      return r.json();
+    }
+    async function act(fn) {
+      if (busy) return;
+      busy = true;
+      document.querySelectorAll("button").forEach((b) => (b.disabled = true));
+      try {
+        await fn();
+      } catch (e) {
+        $("status").textContent = e.message;
+      } finally {
+        busy = false;
+        document.querySelectorAll("button").forEach((b) => (b.disabled = false));
+      }
+    }
+    function verify(c) {
+      channel = c;
+      $("verification").hidden = false;
+      $("channelTitle").textContent =
+        c === "phone" ? "Confirme seu celular" : "Confirme seu e-mail";
+      $("code").value = "";
+      $("status").textContent = "Solicite seu código de confirmação.";
+    }
+    const p = new URLSearchParams(location.hash.slice(1));
+    const invitationId = p.get("id"),
+      token = p.get("invite") || p.get("token");
+    history.replaceState(null, "", location.pathname);
+    const siteKey = document.querySelector('meta[name="turnstile-sitekey"]')?.content;
+    if (token && /^[A-Za-z0-9_-]{43}$/.test(token)) {
+      $("status").textContent = "Confirme a abertura do convite.";
+      $("accept").hidden = false;
+      $("accept").onclick = () =>
+        act(async () => {
+          const check = await api("validate", { token });
+          if (check.valid !== true || check.access_authorized !== false)
+            throw Error("Convite indisponível.");
+          if (!siteKey) {
+            $("status").textContent =
+              "Convite válido. O cadastro real aguarda a configuração da verificação de segurança.";
+            $("accept").hidden = true;
+            return;
+          }
+          await new Promise((resolve, reject) => {
+            if (window.turnstile) return resolve();
+            const script = document.createElement("script");
+            script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+            script.onload = () => resolve();
+            script.onerror = () => reject(Error("Verificação de segurança indisponível."));
+            document.head.append(script);
+          });
+          $("accept").hidden = true;
+          const widget = window.turnstile.render("#challenge", {
+            sitekey: siteKey,
+            action: "redeem",
+            callback: (captchaToken) =>
+              act(async () => {
+                try {
+                  const result = await api("redeem", { invitationId, token, captchaToken });
+                  if (result.simulated || !(result.expiresAt > Date.now()))
+                    throw Error("Sessão indisponível.");
+                  window.turnstile.remove(widget);
+                  $("registration").hidden = false;
+                  $("status").textContent = "Convite validado.";
+                } catch (err) {
+                  window.turnstile.reset(widget);
+                  throw err;
+                }
+              }),
+          });
+        });
+    } else {
+      $("status").textContent = p.toString()
+        ? "Link inválido. Solicite outro convite."
+        : "Abra o link recebido no convite.";
+      $("simulate").hidden = !!p.toString();
+    }
+    $("registration").onsubmit = (e) => {
+      e.preventDefault();
+      act(async () => {
+        const data = Object.fromEntries(new FormData(e.target));
+        data.phone = data.phone.replace(/[^+0-9]/g, "");
+        if (!data.phone.startsWith("+")) data.phone = "+55" + data.phone;
+        await api("register", data);
+        e.target.hidden = true;
+        verify("phone");
+      });
+    };
+    $("send").onclick = () =>
+      act(async () => {
+        await api("otp/send", { channel });
+        $("status").textContent = "Código enviado.";
+      });
+    $("otp").onsubmit = (e) => {
+      e.preventDefault();
+      act(async () => {
+        const r = await api("otp/verify", { channel, code: $("code").value });
+        if (!r.verified) throw Error("Código inválido ou expirado.");
+        if (channel === "phone") verify("email");
+        else {
+          $("verification").hidden = true;
+          $("identity").hidden = false;
+          $("status").textContent = "Contatos confirmados.";
+        }
+      });
+    };
+    $("identity").onclick = () =>
+      act(async () => {
+        const r = await api("identity/verify", {});
+        if (!r.verified) throw Error("Dados cadastrais não confirmados.");
+        $("identity").hidden = true;
+        $("face").hidden = false;
+        $("status").textContent = "Identidade validada.";
+      });
+  </script>
+</html>
