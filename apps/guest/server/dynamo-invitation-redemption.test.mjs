@@ -36,4 +36,4 @@ test('reused',async()=>{const f=fixture();assert.ok(await f.adapter.redeemAtomic
 test('wrong token',async()=>{const f=fixture();assert.equal(await f.adapter.redeemAtomically(f.invitationId,r=>f.transition(r,'x'.repeat(43))),null)});
 test('concurrent redemption: one winner',async()=>{const f=fixture();const r=await Promise.all([f.adapter.redeemAtomically(f.invitationId,f.transition),f.adapter.redeemAtomically(f.invitationId,f.transition)]);assert.equal(r.filter(Boolean).length,1);assert.equal(f.sessions.size,1)});
 test('transient conflict is retried',async()=>{const f=fixture();f.setConflicts(1);assert.ok(await f.adapter.redeemAtomically(f.invitationId,f.transition))});
-test('session collision fails closed',async()=>{const f=fixture();assert.ok(await f.adapter.redeemAtomically(f.invitationId,f.transition));const g=fixture();const e=Error('session collision');e.name='TransactionCanceledException';e.CancellationReasons=[{Code:'None'},{Code:'ConditionalCheckFailed'}];assert.equal(e.CancellationReasons[1].Code,'ConditionalCheckFailed')});
+
