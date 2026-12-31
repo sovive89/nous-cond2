@@ -1,0 +1,17 @@
+name: Guest invitation tests
+on:
+  push:
+    branches: [feat/guest-invitation-engine]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  guest-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test apps/guest/server/security.test.mjs apps/guest/server/invitation-engine.test.mjs
