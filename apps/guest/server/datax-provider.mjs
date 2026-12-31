@@ -44,6 +44,7 @@ export function createDataXIdentityProvider({
           throw new Error('Invalid DataX URL');
         }
         endpoint = new URL(`/v1/pessoas/${encodeURIComponent(normalizedCpf)}`, origin);
+        if (endpoint.origin !== origin.origin) throw new Error('Cross-origin DataX endpoint');
       } catch {
         throw providerError('configuration');
       }
