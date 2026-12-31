@@ -37,7 +37,9 @@ export function createRegistrationEngine({store, secret, email, identity, livene
  verifyIdentity(session) { return run(session,async r=>{
  if(r.stage!=='EMAIL_VERIFIED') fail();
  if((r.identityAttempts??0)>=3) fail(); r.identityAttempts=(r.identityAttempts??0)+1;
- if(!matchesInvitedFirstName(r,r.name)||!await identity.matches({name:r.name,cpf:r.cpf})) return {verified:false};
+ if(!matchesInvitedFirstName(r,r.name)) return {verified:false};
+ const verified=await identity.matches({name:r.name,cpf:r.cpf});
+ if(!verified) return {verified:false};
  r.stage='IDENTITY_VERIFIED'; return {verified:true,stage:r.stage};
  }); },
  startLiveness(session) { return run(session,async r=>{
