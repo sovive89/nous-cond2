@@ -20,10 +20,10 @@ export function createRegistrationEngine({store, secret, sms, email, identity, l
  sendOTP(session,channel) { return run(session,async r=>{
  if(!['phone','email'].includes(channel)||r.stage!==(channel==='phone'?'REGISTERED':'PHONE_VERIFIED')) fail();
  const now=clock(), old=r.otp[channel];
- if(old && (now-old.sentAt<60000||old.sends>=5)) fail();
+ if(old && (now-old.sentAt<60000||old.sends>=5||old.attempts>=5)) fail();
  const code=String(randomInt(0,1000000)).padStart(6,'0');
  await (channel==='phone'?sms:email).send(r[channel],code);
- r.otp[channel]={hash:mac(r.id,channel,code),sentAt:now,expiresAt:now+300000,attempts:0,sends:(old?.sends??0)+1}; return {sent:true};
+ r.otp[channel]={hash:mac(r.id,channel,code),sentAt:now,expiresAt:now+300000,attempts:old?.attempts??0,sends:(old?.sends??0)+1}; return {sent:true};
  }); },
  verifyOTP(session,channel,code) { return run(session,async r=>{
  if(!['phone','email'].includes(channel)||r.stage!==(channel==='phone'?'REGISTERED':'PHONE_VERIFIED')) fail();
