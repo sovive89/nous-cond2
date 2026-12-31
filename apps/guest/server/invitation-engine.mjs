@@ -47,7 +47,7 @@ export function createInvitationEngine({ store, authorizeResident, secret, guest
         const result = redeemInvitation({ secret, record, token, now });
         if (!result || record.endsAt <= now) return null;
         await tx.updateInvitation(result.invitation);
-        await tx.insertSession(result.session);
+        await tx.insertSession({...result.session, unitId:record.unitId, expectedFirstName:record.expectedFirstName});
         return { cookie:sessionCookie(result.sessionToken,result.session.expiresAt,now), expiresAt:result.session.expiresAt };
       });
     },
