@@ -13,7 +13,12 @@ export function createDynamoRegistrationStore({client,commands,tableName,resolve
  }catch(e){if(e.name!=='ConditionalCheckFailedException')throw e;}
  const acquired=await send('UpdateCommand',{TableName:tableName,Key,UpdateExpression:'SET #lock = :lock',ConditionExpression:'attribute_exists(id) AND attribute_not_exists(#lock) AND expiresAtSeconds > :now',ExpressionAttributeNames:{'#lock':'lock'},ExpressionAttributeValues:{':lock':lock,':now':Math.floor(clock()/1000)},ReturnValues:'ALL_NEW'});
  const record=acquired.Attributes;
- if(!record||record.tenantId!==auth.tenantId||record.invitationId!==auth.invitationId||record.expectedFirstName!==auth.expectedFirstName)throw new Error('Unavailable');
+ if(!record||record.tenantId!==auth.tenantId||record.invitationId!==auth.invitationId||record.expectedFirstName!==auth.expectedFirstName){
+  // A scope mismatch is a local authorization denial, not an ambiguous provider call.
+  // Release our lock so the legitimate session can continue.
+  await send('UpdateCommand',{TableName:tableName,Key,UpdateExpression:'REMOVE #lock',ConditionExpression:'#lock = :lock',ExpressionAttributeNames:{'#lock':'lock'},ExpressionAttributeValues:{':lock':lock}});
+  throw new Error('Unavailable');
+ }
  let output;
  try{output=await fn(record);}catch(e){
  if(e.safeToUnlock===true) await send('UpdateCommand',{TableName:tableName,Key,UpdateExpression:'REMOVE #lock',ConditionExpression:'#lock = :lock',ExpressionAttributeNames:{'#lock':'lock'},ExpressionAttributeValues:{':lock':lock}});
