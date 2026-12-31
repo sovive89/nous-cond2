@@ -16,6 +16,7 @@ export function createDynamoRegistrationStore({client,commands,tableName,resolve
  if(!record)throw new Error('Unavailable');
  let output;
  try{output=await fn(record);}catch(e){
+ if(e.safeToUnlock===true) await send('UpdateCommand',{TableName:tableName,Key,UpdateExpression:'REMOVE #lock',ConditionExpression:'#lock = :lock',ExpressionAttributeNames:{'#lock':'lock'},ExpressionAttributeValues:{':lock':lock}});
  // Leave lock for reconciliation if a provider may have performed an action.
  throw e;
  }
