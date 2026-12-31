@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - 'apps/guest/**'
+      - 'src/**'
+      - 'public/guest.webmanifest'
+      - 'vite.config.ts'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/guest-ci.yml'
@@ -11,6 +14,9 @@ on:
     branches: [main]
     paths:
       - 'apps/guest/**'
+      - 'src/**'
+      - 'public/guest.webmanifest'
+      - 'vite.config.ts'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/guest-ci.yml'
@@ -29,4 +35,5 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run check:guest

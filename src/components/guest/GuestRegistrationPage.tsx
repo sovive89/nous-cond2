@@ -20,9 +20,19 @@ export function GuestRegistrationPage() {
   const current = stages.indexOf(stage);
 
   useEffect(() => {
-    setInvitation(parseGuestInvitation(window.location.hash));
-    // Never retain the invitation token in local storage, analytics or referrers.
-    window.history.replaceState(null, '', window.location.pathname);
+    function receiveInvitation() {
+      setInvitation(parseGuestInvitation(window.location.hash));
+      setData(emptyData);
+      setErrors({});
+      setDemo(false);
+      setCaptcha(false);
+      setStage('security');
+      // Never retain the invitation token in local storage, analytics or referrers.
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+    }
+    receiveInvitation();
+    window.addEventListener('hashchange', receiveInvitation);
+    return () => window.removeEventListener('hashchange', receiveInvitation);
   }, []);
 
   function update(key: keyof GuestRegistrationData, value: string) {
