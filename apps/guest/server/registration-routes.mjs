@@ -8,8 +8,10 @@ export function createRegistrationRoutes({engine, invitations, resolveSession, o
   if(!request.headers.get('content-type')?.startsWith('application/json')) return reply(415,{error:'content_type'});
   try {
    if(!await rateLimit({request,context})) return reply(429,{error:'rate_limit'});
-   const raw=await request.text(); if(raw.length>8192)return reply(413,{error:'size'});
-   const body=JSON.parse(raw);
+   const reader=request.body?.getReader(); if(!reader)return reply(400,{error:'body'});
+   const decoder=new TextDecoder(); let raw='',size=0;
+   try { for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>8192){await reader.cancel();return reply(413,{error:'size'});}raw+=decoder.decode(value,{stream:true});}raw+=decoder.decode(); } finally {reader.releaseLock();}
+   const body=JSON.parse(raw); if(!body||typeof body!=='object'||Array.isArray(body))return reply(400,{error:'body'});
    const path=new URL(request.url).pathname.replace(/^\/api\/guest\//,'');
    if(path==='redeem'){
     const r=await invitations.redeem({...body,requestContext:context});
@@ -28,6 +30,6 @@ export function createRegistrationRoutes({engine, invitations, resolveSession, o
    };
    if(!Object.hasOwn(actions,path))return reply(404,{error:'route'});
    return reply(200,await actions[path]());
-  }catch{return reply(400,{error:'registration_unavailable'});}
+  }catch(error){return reply(error instanceof SyntaxError||error?.safeToUnlock===true?400:503,{error:'registration_unavailable'});}
  };
 }
