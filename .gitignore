@@ -30,3 +30,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Generated guest assets copied by prebuild
+/public/assets/liveness.js
+/public/assets/liveness.css

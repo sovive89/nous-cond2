@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#06111f"><title>KøndouZ | Convite</title>
+<link rel="stylesheet" href="./assets/liveness.css">
+<style>
+    :root {
+      color-scheme: dark;
+      /* White-label: adjust these tenant palette tokens at deployment. */
+      --guest-bg: #06111f; --guest-card: #0d1b2d; --guest-field: #101f32;
+      --guest-accent: #ff9d1e; --guest-accent-strong: #ff7a18;
+      --guest-ink: #f4f8fc; --guest-muted: #b4c6d8; --guest-border: #547086;
+      --guest-error: #ffb4ac; --guest-success: #8de9b0;
+      font: 16px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 90% 0, #123349 0, transparent 36rem), var(--guest-bg); color: var(--guest-ink); }
+    .guest-shell { max-width: 480px; margin-inline: auto; padding: max(18px, env(safe-area-inset-top)) clamp(16px, 5vw, 28px) max(24px, env(safe-area-inset-bottom)); }
+    .guest-brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 28px; }
+    .guest-wordmark { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 800; letter-spacing: -.055em; }
+    .guest-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; color: var(--guest-accent); background: #152c42; border: 1px solid var(--guest-border); }
+    .guest-accent { color: var(--guest-accent); }
+    .guest-badge { border: 1px solid #3b5268; border-radius: 99px; color: var(--guest-muted); font-size: 11px; letter-spacing: .06em; font-weight: 700; padding: 6px 9px; white-space: nowrap; text-transform: uppercase; }
+    .guest-eyebrow { color: var(--guest-accent); font-weight: 700; letter-spacing: .12em; font-size: .72rem; text-transform: uppercase; margin: 0 0 8px; }
+    .guest-shell h1 { font-size: clamp(1.8rem, 8vw, 2.45rem); line-height: 1.12; letter-spacing: -.04em; margin: 0; max-width: 14ch; }
+    .guest-intro { color: var(--guest-muted); font-size: .95rem; margin: 12px 0 24px; }
+    .guest-steps { list-style: none; padding: 0; margin: 0 0 18px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; text-align: center; }
+    .guest-steps li { min-width: 0; font-size: .64rem; color: var(--guest-muted); }
+    .guest-steps span { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; margin: 0 auto 6px; border: 1px solid var(--guest-border); background: var(--guest-field); font-size: .78rem; font-weight: 700; }
+    .guest-steps li[aria-current="step"] { color: var(--guest-accent); font-weight: 700; }
+    .guest-steps li[aria-current="step"] span { border-color: var(--guest-accent); color: #201200; background: var(--guest-accent); box-shadow: 0 0 18px #ff9d1e35; }
+    .guest-card { border: 1px solid var(--guest-border); background: linear-gradient(145deg,#172b40, var(--guest-card) 66%); border-radius: 22px; box-shadow: 0 20px 45px #0004; padding: clamp(18px, 5vw, 26px); min-width: 0; }
+    .guest-card h2 { font-size: 1.25rem; letter-spacing: -.02em; margin: 12px 0 6px; }
+    .guest-status { display: flex; align-items: flex-start; gap: 10px; background: #0a1728; border: 1px solid #334c65; padding: 13px; border-radius: 13px; margin: 0 0 4px; overflow-wrap: anywhere; }
+    .guest-status::before { content: ""; width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; margin-top: 8px; background: var(--guest-accent); box-shadow: 0 0 10px #ff9d1e50; }
+    .guest-status[data-tone="error"] { color: var(--guest-error); border-color: #94524f; }
+    .guest-status[data-tone="error"]::before { background: var(--guest-error); box-shadow: none; }
+    .guest-status[data-tone="success"] { color: var(--guest-success); border-color: #41745a; }
+    .guest-status[data-tone="success"]::before { background: var(--guest-success); box-shadow: none; }
+    .guest-card[aria-busy="true"] .guest-status::before { animation: guest-pulse 1s infinite alternate; }
+    @keyframes guest-pulse { from { opacity: .35; } to { opacity: 1; } }
+    #registration label, #otp label { display: block; margin: 18px 0 7px; font-weight: 650; font-size: .88rem; }
+    #registration input, #registration select, #otp input, #registration button, #verification button, #accept, #identity, #faceStart, #faceRetry, #faceCheck { font: inherit; width: 100%; min-height: 48px; border-radius: 12px; }
+    #registration input, #registration select, #otp input { color: var(--guest-ink); background: var(--guest-field); border: 1px solid var(--guest-border); padding: 12px; }
+    #registration button, #verification button, #accept, #identity, #faceStart, #faceRetry, #faceCheck { color: #241401; background: linear-gradient(110deg,var(--guest-accent),var(--guest-accent-strong)); border: 0; font-weight: 750; padding: 12px; margin-top: 16px; cursor: pointer; }
+    #guest-card button:disabled:not(#face-widget *) { opacity: .55; cursor: wait; }
+    /* Only decorate our controls; leave the AWS Liveness widget intact. */
+    #face-widget { margin-top: 14px; overflow: hidden; }
+    #face-widget:empty { margin: 0; }
+    .guest-card button:focus-visible, .guest-card input:focus-visible, .guest-card select:focus-visible, .guest-card a:focus-visible { outline: 3px solid var(--guest-accent); outline-offset: 3px; }
+    .guest-demo-link { display: flex; align-items: center; gap: 10px; margin-top: 14px; border: 1px solid var(--guest-border); border-radius: 12px; color: var(--guest-ink); padding: 13px 14px; font-weight: 700; text-decoration: none; line-height: 1.35; min-height: 48px; }
+    .guest-demo-link::after { content: '›'; color: var(--guest-accent); font-size: 1.35rem; margin-left: auto; }
+    .guest-card p:not(.guest-status) { color: var(--guest-muted); }
+    .receipt { border: 1px solid #41745a; border-radius: 16px; padding: 18px; margin-top: 18px; }
+    .receipt h2 { color: var(--guest-success); margin-top: 0; }
+    .receipt dt { margin-top: 12px; color: var(--guest-muted); font-size: .85rem; }
+    .receipt dd { margin: 3px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+    .guest-note { display: flex; gap: 10px; align-items: flex-start; color: var(--guest-muted); margin-top: 16px; border: 1px solid var(--guest-border); border-radius: 15px; padding: 13px; font-size: .8rem; }
+    .guest-note svg { flex: 0 0 18px; color: var(--guest-accent); margin-top: 2px; }
+    .guest-footer { text-align: center; color: var(--guest-muted); margin-top: 30px; font-size: .73rem; letter-spacing: .09em; }
+    .guest-footer strong { color: var(--guest-ink); }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { .guest-card[aria-busy="true"] .guest-status::before { animation: none; } }
+
+.guest-steps { grid-template-columns:repeat(7,minmax(0,1fr)); }
+.guest-steps li { font-size:.61rem; }
+.guest-card .flow-btn { display:block;width:100%;min-height:48px;color:#241401;background:linear-gradient(110deg,var(--guest-accent),var(--guest-accent-strong));border:0;font:inherit;font-weight:750;padding:12px;margin-top:16px;border-radius:12px;cursor:pointer; }
+.guest-card .flow-secondary { background:var(--guest-field);color:var(--guest-ink);border:1px solid var(--guest-border); }
+.guest-card .flow-input { width:100%;display:block;min-height:48px;font:inherit;padding:12px;border-radius:12px;color:var(--guest-ink);background:var(--guest-field);border:1px solid var(--guest-border);margin-top:6px; }
+.guest-card label { display:block;margin-top:16px;font-size:.9rem;font-weight:650; }
+.guest-card .fixture { border:1px dashed var(--guest-border);padding:12px;border-radius:12px;margin:14px 0;color:var(--guest-muted); }
+.receipt-top { display:flex;align-items:flex-start;gap:12px;justify-content:space-between; }
+.placeholder { text-align:center;width:76px;flex:0 0 76px;color:var(--guest-muted);font-size:.62rem; }
+.placeholder svg { background:var(--guest-field);border:1px solid var(--guest-border);border-radius:12px;color:var(--guest-muted); }
+.receipt a { color:var(--guest-accent); }
+</style></head>
+<body><main class="guest-shell">
+<header class="guest-brand"><div class="guest-wordmark"><span class="guest-mark" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 10 9-7 9 7M5 9v11h14V9"/><rect x="9" y="12" width="6" height="5" rx="1"/><path d="M10 12v-1a2 2 0 0 1 4 0v1"/></svg></span><span>K<span class="guest-accent">ø</span>ndou<span class="guest-accent">Z</span></span></div><span class="guest-badge">Visitante</span></header>
+<p class="guest-eyebrow">Portal de acesso</p><h1>Cadastro de visitante</h1>
+<p class="guest-intro">Acompanhe as etapas de identificação para a visita.</p>
+<ol class="guest-steps" aria-label="Etapas do convite"><li aria-current="step"><span>1</span>Convite</li><li><span>2</span>Contato</li><li><span>3</span>Código</li><li><span>4</span>Dados</li><li><span>5</span>Validação</li><li><span>6</span>Prova de vida</li><li><span>7</span>Recibo</li></ol>
+<section class="guest-card" aria-label="Identificação do visitante">
+<p id="status" class="guest-status" role="status" aria-live="polite">Preparando convite…</p><div id="view"></div>
+<noscript>Ative o JavaScript para abrir o fluxo de demonstração. Nenhum dado foi enviado.</noscript>
+</section>
+<aside class="guest-note">A conclusão da identificação não libera entrada automaticamente. A visita depende de autorização.</aside>
+<footer class="guest-footer">Powered by <strong>NØUS</strong></footer></main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const hash = new URLSearchParams(location.hash.slice(1));
+const query = new URLSearchParams(location.search);
+const id = hash.get("id"), token = hash.get("token") ?? hash.get("invite");
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const shaped = Boolean(id && (uuid.test(id) || /^[A-Za-z0-9_-]{24}$/.test(id)) && token && /^[A-Za-z0-9_-]{43}$/.test(token) && hash.getAll("id").length === 1 && hash.getAll("token").length + hash.getAll("invite").length === 1);
+const explicitDemo = query.get("demo") === "1" && [...hash.keys()].length === 0;
+const requestIssue = query.get("issue") === "1" && [...hash.keys()].length === 0;
+history.replaceState(null, "", location.pathname);
+const testCode = "582431";
+let referenceObjectUrl = null;
+function releaseReference() {
+  if(referenceObjectUrl) { URL.revokeObjectURL(referenceObjectUrl); referenceObjectUrl=null; }
+  const img=document.getElementById("reference-photo");
+  if(img) { img.removeAttribute("src"); img.remove(); }
+}
+window.addEventListener("pagehide", releaseReference);
+function displayReference(jpegBase64, fixture) {
+  // Only a bounded, strictly base64-encoded JPEG from the successful server
+  // response. No arbitrary image URL, localStorage, cookies or telemetry.
+  if(typeof jpegBase64!=="string"||jpegBase64.length===0||jpegBase64.length>349528||! /^[A-Za-z0-9+/]+={0,2}$/.test(jpegBase64)||jpegBase64.length%4!==0)return;
+  const target=document.getElementById("reference-target");if(!target)return;
+  try {
+    const decoded=atob(jpegBase64);
+    if(decoded.length<4||decoded.length>262144||decoded.charCodeAt(0)!==255||decoded.charCodeAt(1)!==216||decoded.charCodeAt(2)!==255||decoded.charCodeAt(decoded.length-2)!==255||decoded.charCodeAt(decoded.length-1)!==217)return;
+    const bytes=Uint8Array.from(decoded,ch=>ch.charCodeAt(0));
+    const url=URL.createObjectURL(new Blob([bytes],{type:"image/jpeg"}));
+    const img=document.createElement("img"); img.id="reference-photo";
+    img.alt=fixture?"Miniatura sintética da fixture, não capturada":"Miniatura de referência da verificação de prova de vida";
+    img.width=70;img.height=72;img.style.objectFit="cover";img.style.borderRadius="12px";
+    img.onerror=()=>{if(referenceObjectUrl===url){releaseReference();target.textContent="Foto indisponível";const label=document.getElementById("reference-label");if(label)label.textContent="Foto indisponível";}};
+    referenceObjectUrl=url;target.replaceChildren(img);img.src=url;
+    const label=document.getElementById("reference-label");if(label)label.textContent=fixture?"Miniatura sintética, não capturada":"Referência temporária da prova de vida";
+  } catch { /* Invalid image is treated as unavailable, not as a failed visit. */ }
+}
+
+function stage(n, heading, note, body, actionLabel, action) {
+  releaseReference();
+  document.querySelectorAll(".guest-steps li").forEach((el,i)=>i===n-1?el.setAttribute("aria-current","step"):el.removeAttribute("aria-current"));
+  $("status").textContent = note;
+  $("status").removeAttribute("data-tone");
+  // Only static, local test fixture strings are inserted. Never insert URL values or user input here.
+  $("view").innerHTML = '<h2 tabindex="-1" id="flow-title">'+heading+'</h2>'+body+(actionLabel?'<button type="button" class="flow-btn" id="next">'+actionLabel+'</button>':'');
+  if(actionLabel) $("next").onclick=action;
+  $("flow-title").focus();
+}
+function error(message) { $("status").textContent=message; $("status").dataset.tone="error"; }
+function startDemo() {
+  stage(1,"Convite de demonstração","SIMULAÇÃO · sem envio ou autorização",
+    '<p>Visitante de exemplo · Unidade fictícia 101.</p><div class="fixture">Validação de convite e proteção antiabuso serão realizadas no servidor em produção. Este teste apenas apresenta a sequência.</div>',"Simular aceite do convite",email);
+}
+function email() {
+  stage(2,"Telefone e e-mail","SIMULAÇÃO · nenhum e-mail real será enviado",
+    '<label for="demo-phone">Telefone de exemplo<input id="demo-phone" class="flow-input" type="tel" value="+5561990000000" readonly></label><label for="demo-email">E-mail de exemplo<input id="demo-email" class="flow-input" type="email" value="visitante@example.test" readonly></label><p>Contatos fictícios fixos; o código de confirmação é enviado apenas por e-mail. O telefone não será utilizado nesta versão; será utilizado futuramente.</p>',"Simular envio de código",otp);
+}
+function otp() {
+  stage(3,"Código de confirmação","SIMULAÇÃO · código de teste, sem envio",
+    '<div class="fixture">Código de teste: <strong>582431</strong></div><label for="pin">Digite os seis dígitos<input id="pin" class="flow-input" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000"></label>',"Confirmar código de teste",()=>{$("pin").value===testCode?data():error("Código de teste incorreto. Confira os seis dígitos.");});
+}
+function data() {
+  stage(4,"Dados do visitante","SIMULAÇÃO · cadastro fictício",
+    '<label for="demo-contact-phone">Telefone informado (não utilizado nesta versão)<input id="demo-contact-phone" class="flow-input" value="+5561990000000" readonly></label><label for="demo-contact-email">E-mail confirmado na simulação<input id="demo-contact-email" class="flow-input" value="visitante@example.test" readonly></label><label for="demo-name">Nome completo<input id="demo-name" class="flow-input" value="Visitante de Exemplo" readonly></label><label for="demo-cpf">CPF<input id="demo-cpf" class="flow-input" value="•••.•••.•••-••" readonly></label><label for="demo-birth">Data de nascimento (não verificada)<input id="demo-birth" class="flow-input" type="date" value="1990-01-01" readonly></label><p>Nenhum dado pessoal real é solicitado.</p>',"Continuar para validação",identity);
+}
+function identity() {
+  stage(5,"Validação cadastral","SIMULAÇÃO · sem consulta DataX",
+    '<p>A consulta oficial do nome e CPF deverá ser concluída no servidor. A data de nascimento não é enviada nem verificada nesta versão. Divergência, erro ou indisponibilidade não aprova a identidade.</p>',"Simular etapa de validação",face);
+}
+function face() {
+  stage(6,"Prova de vida","SIMULAÇÃO · câmera desativada",
+    '<div class="fixture" style="text-align:center"><svg width="80" height="100" viewBox="0 0 80 100" fill="none" aria-hidden="true"><ellipse cx="40" cy="50" rx="36" ry="46" stroke="#ff9d1e" stroke-width="2" stroke-dasharray="5 4"/><circle cx="40" cy="37" r="13" fill="#547086"/><path d="M16 86c0-26 48-26 48 0" fill="#547086"/></svg></div><p>Face Liveness AWS: orientação visual de exemplo. Não captura nem aprova biometria.</p>',"Simular conclusão",receipt);
+}
+function receipt(jpegBase64) {
+  stage(7,"Confirmação de visita — provisória","SIMULAÇÃO · não é credencial",
+    '<article class="receipt"><div class="receipt-top"><div><p><strong>Visitante de Exemplo</strong></p><small>Confirmação de visita fictícia; nenhuma verificação real realizada.</small></div><div class="placeholder"><div id="reference-target"><svg width="70" height="72" viewBox="0 0 70 72" fill="none" aria-label="Ilustração genérica de pessoa"><circle cx="35" cy="23" r="12" fill="currentColor"/><path d="M12 65c0-29 46-29 46 0" fill="currentColor"/></svg></div><span id="reference-label">Ilustração não capturada</span></div></div><dl><dt>Condomínio</dt><dd>Condomínio Exemplo · KøndouZ</dd><dt>Início</dt><dd>10/01/2027 · 14h</dd><dt>Fim</dt><dd>10/01/2027 · 18h</dd><dt>Duração</dt><dd>4 horas</dd><dt>Unidade</dt><dd>101 · exemplo</dd><dt>Morador anfitrião</dt><dd>Morador Exemplo</dd><dt>Endereço fictício</dt><dd>Condomínio Exemplo, Rua Ilustrativa, Brasília–DF. Não é endereço real. <a href="https://www.google.com/maps/search/?api=1&amp;query=Bras%C3%ADlia%2C%20DF" rel="noopener noreferrer" target="_blank">Google Maps — Brasília (referência genérica, não destino)</a></dd><dt>Chegada</dt><dd>Apresente-se à câmera da entrada. O acesso está sujeito à autorização, sem liberação automática.</dd></dl></article>',"Reiniciar demonstração",startDemo);
+  if(jpegBase64)displayReference(jpegBase64,true);
+}
+// The new contract is exercised only against an explicitly configured isolated
+// loopback fixture in this patch. No real SES, DataX, camera or live provider.
+const loopback = ["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+const fixtureMode = loopback && document.querySelector('meta[name="guest-test-fixture"]')?.content === "true";
+const siteKey = document.querySelector('meta[name="turnstile-sitekey"]')?.content;
+const realEnabled = document.querySelector('meta[name="guest-email-first-enabled"]')?.content === "true" && Boolean(siteKey);
+const modeLabel = fixtureMode ? "AMBIENTE DE TESTE · provedores sintéticos" : "Identificação do visitante";
+let sessionOpen = false, apiBusy = false, contact = null;
+async function post(path, body) {
+  if (!fixtureMode && !realEnabled) throw new Error("Integração de cadastro real não habilitada.");
+  const response = await fetch("/api/guest/"+path,{method:"POST",credentials:"same-origin",
+    headers:{"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store",redirect:"error",referrerPolicy:"no-referrer"});
+  if(!response.ok) throw new Error("Não foi possível concluir a etapa. Verifique o convite ou tente novamente.");
+  const result=await response.json();
+  if(result.access_authorized===true) throw new Error("Resultado inesperado: acesso físico não pode ser autorizado.");
+  return result;
+}
+async function act(fn) {
+  if(apiBusy)return;
+  apiBusy=true;
+  const next=$("next"); if(next)next.disabled=true;
+  try { await fn(); } catch(e) { error(e instanceof Error?e.message:"Etapa indisponível."); }
+  finally { apiBusy=false; if(next)next.disabled=false; }
+}
+async function redeem(captchaToken) {
+  const redeemed=await post("redeem",{invitationId:id,token,captchaToken});
+  if(!(redeemed.expiresAt>Date.now())||redeemed.access_authorized===true)throw new Error("Sessão indisponível.");
+  sessionOpen=true; realEmail();
+}
+function realStart() {
+  stage(1,"Convite individual",modeLabel,
+    "<p>Seu link será validado no servidor antes de solicitar qualquer dado.</p>","Validar convite",()=>act(async()=>{
+      const valid=await post("validate",{invitationId:id,token});
+      if(valid.valid!==true||valid.access_authorized!==false)throw new Error("Convite inválido, expirado ou já utilizado.");
+      if(fixtureMode) {
+        stage(1,"Proteção antiabuso","AMBIENTE DE TESTE · sem CAPTCHA externo",
+          "<p>O servidor de teste verifica o desafio. O código de fixture não é aceito em produção.</p>","Validar desafio de teste",()=>act(async()=>{
+            const captchaToken=document.querySelector('meta[name="guest-test-captcha"]')?.content;
+            if(!captchaToken)throw new Error("Desafio de teste não configurado.");
+            await redeem(captchaToken);
+          }));
+        return;
+      }
+      stage(1,"Proteção antiabuso",modeLabel,
+        '<p>Conclua a verificação de segurança para usar o convite.</p><div id="challenge"></div>',null,null);
+      await new Promise((resolve,reject)=>{
+        if(window.turnstile)return resolve();
+        const script=document.createElement("script");
+        script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.referrerPolicy="no-referrer";script.onload=resolve;
+        script.onerror=()=>reject(new Error("Verificação de segurança indisponível."));
+        document.head.append(script);
+      });
+      let widget;
+      widget=window.turnstile.render("#challenge",{sitekey:siteKey,action:"redeem",callback:captchaToken=>act(async()=>{
+        try { await redeem(captchaToken); window.turnstile.remove(widget); }
+        catch(err){window.turnstile.reset(widget);throw err;}
+      })});
+    }));
+}
+function expectStage(result,stage) { if(result.stage!==stage)throw new Error("Resposta incompatível do ambiente de teste."); }
+function realEmail(){
+  if(!sessionOpen)return;
+  stage(2,"Telefone e e-mail",modeLabel,
+    '<label for="guest-phone-fixture">Telefone<input id="guest-phone-fixture" class="flow-input" type="tel" '+(fixtureMode?'value="+5561990000000" readonly':'autocomplete="tel" maxlength="18"')+'></label><label for="guest-email-fixture">E-mail<input id="guest-email-fixture" class="flow-input" type="email" '+(fixtureMode?'value="visitante@example.test" readonly':'autocomplete="email" maxlength="254" required')+'></label><p>O código de confirmação será enviado somente por e-mail. O telefone não será utilizado nesta versão; será utilizado futuramente.</p>',
+    "Solicitar código por e-mail",()=>act(async()=>{
+      const input=$("guest-email-fixture"), phoneInput=$("guest-phone-fixture");
+      if(!input.value || !input.checkValidity())throw new Error("Informe um e-mail válido.");
+      // Phone is optional local display context only; never transmit it.
+      contact={email:input.value.trim(),phone:phoneInput.value.trim()};
+      expectStage(await post("register/email",{email:contact.email}),"EMAIL_PENDING");
+      await post("otp/send",{channel:"email"}); realOtp();
+    }));
+}
+function realOtp(){
+  stage(3,"Código de confirmação",modeLabel,
+    '<label for="otp-fixture">Código de seis dígitos<input id="otp-fixture" class="flow-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></label>',
+    "Confirmar código",()=>act(async()=>{
+      const code=$("otp-fixture").value;
+      if(!/^\d{6}$/.test(code))throw new Error("Informe os seis dígitos.");
+      const result=await post("otp/verify",{channel:"email",code});
+      expectStage(result,"EMAIL_VERIFIED"); realData();
+    }));
+}
+function validBirthDate(value){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+  const parsed=new Date(value+"T00:00:00Z");
+  return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0,10)===value && value>="1900-01-01" && value<=new Date().toISOString().slice(0,10);
+}
+function realData(){
+  if(!contact)throw new Error("Confirme o e-mail primeiro.");
+  stage(4,"Dados cadastrais",modeLabel,
+    '<label for="contact-phone-readonly">Telefone informado (não utilizado nesta versão)<input id="contact-phone-readonly" class="flow-input" readonly></label><label for="contact-email-readonly">E-mail confirmado<input id="contact-email-readonly" class="flow-input" readonly></label><label for="fixture-name">Nome completo<input id="fixture-name" class="flow-input" '+(fixtureMode?'value="Visitante Exemplo" readonly':'autocomplete="name" maxlength="160" required')+'></label><label for="fixture-cpf">CPF<input id="fixture-cpf" class="flow-input" inputmode="numeric" '+(fixtureMode?'value="52998224725" readonly':'maxlength="14" required')+'></label><label for="fixture-birth">Data de nascimento (não verificada)<input id="fixture-birth" class="flow-input" type="date" '+(fixtureMode?'value="1990-01-01" readonly':'autocomplete="bday"')+'></label><p>Telefone e nascimento ficam apenas nesta tela temporária e não são enviados.</p>',
+    "Continuar",()=>act(async()=>{
+      const name=$("fixture-name").value.trim(),cpf=$("fixture-cpf").value.replace(/[.\-]/g,""),birthDate=$("fixture-birth").value;
+      if(!name||!/^\d{11}$/.test(cpf))throw new Error("Confira o nome e CPF.");
+      if(birthDate&&!validBirthDate(birthDate))throw new Error("Confira o formato da data de nascimento; não será verificada.");
+      // Birth date is local only and is discarded at this transition.
+      expectStage(await post("register",{name,cpf}),"REGISTERED_IDENTITY"); contact=null; realIdentity();
+    }));
+  $("contact-phone-readonly").value=contact.phone;
+  $("contact-email-readonly").value=contact.email;
+}
+function realIdentity(){
+  stage(5,"Consulta cadastral",modeLabel,
+    "<p>Nome e CPF serão avaliados no servidor. A data de nascimento não é enviada nem verificada nesta versão. A consulta não autoriza entrada.</p>",
+    "Validar identidade",()=>act(async()=>{
+      expectStage(await post("identity/verify",{}),"IDENTITY_VERIFIED"); realFace();
+    }));
+}
+async function completeFromServer(){
+  const result=await post("liveness/finish",{});
+  if(result.status!=="SUCCEEDED"||result.approved!==true)throw new Error("Prova de vida não aprovada.");
+  const finalResult=await post("receipt",{});
+  expectStage(finalResult,"COMPLETED");
+  if(typeof finalResult.receiptId!=="string"||!finalResult.receiptId||finalResult.access_authorized!==false)throw new Error("Recibo inválido.");
+  sessionOpen=false; contact=null;
+  if(fixtureMode){receipt(result.referenceImageJpegBase64);return;}
+  realReceipt(finalResult.visit,result.referenceImageJpegBase64);
+}
+function realFace(){
+  stage(6,"Prova de vida",modeLabel,
+    "<p>Confirme a prova de vida somente mediante resultado oficial consultado pelo servidor.</p>",
+    "Iniciar prova de vida",()=>act(async()=>{
+      const started=await post("liveness/start",{});
+      if(typeof started.sessionId!=="string"||!started.sessionId)throw new Error("Sessão indisponível.");
+      if(fixtureMode){
+        stage(6,"Resultado da prova de vida","AMBIENTE DE TESTE · sem câmera",
+          "<p>O servidor de teste decide o resultado. Nenhuma imagem será capturada.</p>","Consultar resultado",()=>act(completeFromServer));
+        return;
+      }
+      stage(6,"Posicione seu rosto",modeLabel,
+        '<div id="face-widget"></div><p>Siga as orientações exibidas pela câmera.</p>',"Consultar resultado",()=>act(completeFromServer));
+      // The existing PWA hosts this bundle. No provider is configured by this patch.
+      const {mountFaceLiveness}=await import("./assets/liveness.js");
+      let unmount=mountFaceLiveness($("face-widget"),started.sessionId,
+        async()=>{await act(completeFromServer);if(!sessionOpen)unmount?.();},
+        message=>error(message||"Prova de vida não concluída."));
+    }));
+}
+function realReceipt(visit,jpegBase64){
+  stage(7,"Confirmação provisória de visita","Verificações concluídas · não libera entrada",
+    '<article class="receipt"><div class="receipt-top"><div><strong>Confirmação de visita</strong><p>Confirmação somente após o resultado oficial do servidor.</p></div><div class="placeholder"><div id="reference-target"><svg width="70" height="72" viewBox="0 0 70 72" fill="none" aria-label="Ilustração genérica de pessoa"><circle cx="35" cy="23" r="12" fill="currentColor"/><path d="M12 65c0-29 46-29 46 0" fill="currentColor"/></svg></div><span id="reference-label">Ilustração não capturada</span></div></div><dl id="visit-details"></dl><p>Apresente-se à câmera da entrada. O acesso está sujeito à autorização, sem liberação automática.</p></article>',null,null);
+  const start=visit?.startsAt, end=visit?.endsAt;
+  const dateText=value=>typeof value==="number"&&Number.isFinite(value)?new Date(value).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"}):typeof value==="string"?value:undefined;
+  const duration=typeof start==="number"&&typeof end==="number"&&Number.isFinite(start)&&Number.isFinite(end)&&end>start?Math.round((end-start)/60000)+" minutos":undefined;
+  const fields=[["Condomínio",visit?.condominiumLabel],["Início",dateText(start)],["Fim",dateText(end)],["Duração",duration],["Unidade",visit?.unitLabel],["Morador anfitrião",visit?.hostLabel],["Endereço",visit?.address]];
+  for (const [label,value] of fields) {
+    const dt=document.createElement("dt"),dd=document.createElement("dd");
+    dt.textContent=label;dd.textContent=typeof value==="string"||typeof value==="number"?String(value):"Informação indisponível";
+    $("visit-details").append(dt,dd);
+  }
+  if(typeof visit?.address==="string" && visit.address.trim()) {
+    const link=document.createElement("a");link.textContent="Ver endereço no Google Maps";
+    link.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(visit.address);
+    link.target="_blank";link.rel="noopener noreferrer";$("visit-details").after(link);
+  }
+  if(jpegBase64)displayReference(jpegBase64,false);
+  else {const label=document.getElementById("reference-label");if(label)label.textContent="Foto de referência indisponível";}
+}
+function issueFixture(){
+  const tenantId=document.querySelector('meta[name="guest-test-tenant"]')?.content;
+  const unitId=document.querySelector('meta[name="guest-test-unit"]')?.content;
+  if(!tenantId||!unitId){error("Contexto de morador de teste não configurado.");return;}
+  stage(1,"Emissão individual de teste","AMBIENTE ISOLADO · servidor emite o token",
+    '<p>Use somente o morador sintético previamente autenticado no servidor.</p><label>Primeiro nome de exemplo<input class="flow-input" id="issue-name" value="Visitante" readonly></label>',
+    "Gerar convite individual de teste",()=>act(async()=>{
+      const begins=Date.now()+60000, ends=begins+3600000;
+      const result=await post("invitations/create",{tenantId,unitId,type:"visitor",startsAt:begins,endsAt:ends,firstName:$("issue-name").value,confirmed:true});
+      if(result.access_authorized!==false||typeof result.url!=="string")throw new Error("Emissão de teste indisponível.");
+      const issued=new URL(result.url,location.origin);
+      const params=new URLSearchParams(issued.hash.slice(1));
+      if(issued.origin!==location.origin||issued.pathname!=="/convite"||!uuid.test(params.get("id")||"")||!/^[-_A-Za-z0-9]{43}$/.test(params.get("token")||""))throw new Error("Link do servidor incompatível.");
+      stage(1,"Convite individual emitido","AMBIENTE ISOLADO · token do servidor",
+        "<p>O servidor de testes criou o convite individual. O visitante deverá validá-lo e consumi-lo uma única vez.</p>",
+        "Abrir link emitido",()=>location.assign(issued.href));
+    }));
+}
+if(requestIssue && fixtureMode) issueFixture();
+else if(explicitDemo) startDemo();
+else if(shaped && (fixtureMode||realEnabled)) realStart();
+else if(shaped) {
+  stage(1,"Convite recebido","Cadastro real indisponível",
+    '<p>O formato foi reconhecido; isso não valida o convite. A emissão autenticada e a sequência e-mail primeiro ainda precisam de integração e homologação. Nenhum dado, código ou biometria será solicitado.</p><p>Fale com o morador responsável.</p>',null,null);
+} else {
+  stage(1,"Abra seu convite",hash.toString()?"Link inválido":"Nenhum convite foi informado",
+    '<p>Solicite ao morador um link válido. Não há validação real neste ambiente.</p><a class="guest-demo-link" href="?demo=1">Abrir demonstração independente</a>',null,null);
+  if(hash.toString()) $("status").dataset.tone="error";
+}
+</script></body></html>

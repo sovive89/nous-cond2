@@ -1,7 +1,22 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
 import { issueInvitation, redeemInvitation, verifyInvitation, revoke, verifyTurnstile, sessionCookie, policy } from './security.mjs';
 
 const DAY = 86400000;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function authorized(record) {return record?.authorizationConfirmed===true && !!record.expectedFirstName && firstNameKey(record.expectedFirstName)===record.expectedFirstName;}
+function receiptFields(membership) {
+  const result={};
+  for(const key of ['unitLabel','hostLabel','address']) {
+    const val=membership?.[key];
+    if(typeof val==='string' && val.trim() && val.length<=240) result[key]=val.trim();
+  }
+  return result;
+}
+function sessionRecord(result,record) {
+  return {...result.session, unitId:record.unitId, expectedFirstName:record.expectedFirstName,
+    expiresAtSeconds:Math.ceil(result.session.expiresAt/1000),lookupDigest:createHash('sha256').update(result.sessionToken,'ascii').digest('hex')};
+}
+
 export function firstNameKey(value) {
  if(typeof value !== 'string' || value.length > 150) return null;
  const word=value.trim().split(/\s+/u)[0];
@@ -31,32 +46,32 @@ export function createInvitationEngine({ store, authorizeResident, secret, guest
         const invitationId = randomUUID();
         const expiresAt = Math.min(now + policy.invitationMs, endsAt);
         const { token, record } = issueInvitation({ secret, tenantId, invitationId, expiresAt, now });
-        await tx.insertInvitation({ ...record, unitId, residentId:membership.residentId, type, startsAt, endsAt, expectedFirstName });
+        await tx.insertInvitation({ ...record, expiresAtSeconds:Math.ceil(expiresAt/1000), unitId, residentId:membership.residentId, type, startsAt, endsAt, expectedFirstName, authorizationConfirmed:true, visit:receiptFields(membership) });
         const url = new URL('/convite', origin);
         url.hash = new URLSearchParams({ id: invitationId, token }).toString();
         return { invitationId, url: url.toString(), expiresAt, startsAt, endsAt };
       });
     },
     async validate({ invitationId, token, requestContext }) {
-      if (typeof invitationId !== 'string' || !/^[0-9a-f-]{36}$/.test(invitationId) || typeof token !== 'string' || token.length !== 43) return { valid: false, access_authorized: false };
+      if (typeof invitationId !== 'string' || !UUID.test(invitationId) || typeof token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(token)) return { valid: false, access_authorized: false };
       if (!await rateLimit({ action: 'validate', invitationId, requestContext })) return { valid: false, access_authorized: false };
       return store.transaction(async tx => {
         const record = await tx.lockInvitation(invitationId);
         const now = clock();
-        const valid = verifyInvitation({ secret, record, token, now }) && record.endsAt > now;
+        const valid = authorized(record) && verifyInvitation({ secret, record, token, now }) && record.endsAt > now;
         return { valid, access_authorized: false };
       });
     },
     async redeem({ invitationId, token, captchaToken, requestContext }) {
-      if (typeof invitationId !== 'string' || !/^[0-9a-f-]{36}$/.test(invitationId) || typeof token !== 'string' || token.length !== 43) return null;
+      if (typeof invitationId !== 'string' || !UUID.test(invitationId) || typeof token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
       if (!await rateLimit({action:'redeem', invitationId, requestContext})) return null;
       if (!await verifyTurnstile({ ...captcha, token:captchaToken, action:'redeem' })) return null;
       if (typeof store.redeemAtomically === 'function') {
         const result = await store.redeemAtomically(invitationId, record => {
           const now = clock();
           const transition = redeemInvitation({secret,record,token,now});
-          if (!transition || record.endsAt <= now) return null;
-          return {...transition,session:{...transition.session,unitId:record.unitId,expectedFirstName:record.expectedFirstName}};
+          if (!transition || !authorized(record) || record.endsAt <= now) return null;
+          return {...transition,session:sessionRecord(transition,record)};
         });
         return result ? {cookie:sessionCookie(result.sessionToken,result.expiresAt,clock()),expiresAt:result.expiresAt} : null;
       }
@@ -64,13 +79,14 @@ export function createInvitationEngine({ store, authorizeResident, secret, guest
         const now = clock();
         const record = await tx.lockInvitation(invitationId);
         const result = redeemInvitation({ secret, record, token, now });
-        if (!result || record.endsAt <= now) return null;
+        if (!result || !authorized(record) || record.endsAt <= now) return null;
         await tx.updateInvitation(result.invitation);
-        await tx.insertSession({...result.session, unitId:record.unitId, expectedFirstName:record.expectedFirstName});
+        await tx.insertSession(sessionRecord(result,record));
         return { cookie:sessionCookie(result.sessionToken,result.session.expiresAt,now), expiresAt:result.session.expiresAt };
       });
     },
     async cancel({ principal, invitationId }) {
+      if(typeof invitationId!=='string'||!UUID.test(invitationId)||!await rateLimit({action:'cancel',principal,invitationId}))return false;
       return store.transaction(async tx => {
         const record = await tx.lockInvitation(invitationId);
         if (!record) return false;

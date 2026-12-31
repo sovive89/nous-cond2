@@ -23,8 +23,10 @@ class InvitationContract(unittest.TestCase):
         self.env = {}
         exec(compile(BASE.read_text(), str(BASE), 'exec'), self.env)
         self.service = self.env['service']
+        # Synthetic authorization hook only; production remains disconnected.
+        self.service.authorize_redeem = lambda data: True
     def invite(self):
-        result = self.service.create('resident', {'condominium_id':'condo','unit_id':'unit'})
+        result = self.service.create('resident', {'condominium_id':'condo','unit_id':'unit','firstName':'João','confirmed':True})
         from urllib.parse import parse_qs, urlparse
         params = parse_qs(urlparse(result['link']).fragment)
         return {'id': params['id'][0], 'token': params['token'][0]}
@@ -52,7 +54,7 @@ class InvitationContract(unittest.TestCase):
         self.assertIn('HttpOnly; SameSite=Strict', cookie)
         self.assertEqual(self.service.store.get(data['id'])['status'],'USED')
         token = cookie.split(';')[0].split('=',1)[1]
-        self.assertIsNotNone(self.table.get_item(Key={'pk':'SESSION#'+self.env['digest'](token),'sk':'META'}).get('Item'))
+        self.assertEqual(self.table.get_item(Key={'pk':'SESSION#'+self.env['digest'](token),'sk':'META'}).get('Item')['expectedFirstName'],'joao')
         with self.assertRaises(self.env['APIError']): self.service.redeem(data)
     def test_concurrent_redemption(self):
         # moto is a mock, not evidence of DynamoDB transaction isolation.
@@ -64,3 +66,20 @@ class InvitationContract(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=2) as pool:
             results = list(pool.map(attempt, range(2)))
         self.assertEqual(results.count(True),1)
+
+    def test_expected_name_and_confirmation(self):
+        for name, confirmed in [('João Silva', True), ('', True), ('João', False), ('João', 'true')]:
+            with self.assertRaises(self.env['APIError']):
+                self.service.create('resident', {'condominium_id':'condo','unit_id':'unit','firstName':name,'confirmed':confirmed})
+        data=self.invite()
+        self.assertEqual(self.service.store.get(data['id'])['expectedFirstName'],'joao')
+        self.table.update_item(Key={'pk':'INVITE#'+data['id'],'sk':'META'}, UpdateExpression='REMOVE expectedFirstName')
+        with self.assertRaises(self.env['APIError']): self.service.validate(data)
+
+    def test_missing_authorize_hook_fails_closed(self):
+        os.environ['REAL_REDEEM_ENABLED']='true'
+        self.service.authorize_redeem=None
+        data=self.invite()
+        with self.assertRaises(self.env['APIError']) as ctx: self.service.redeem(data)
+        self.assertEqual(ctx.exception.status,503)
+        self.assertEqual(self.service.store.get(data['id'])['status'],'ACTIVE')

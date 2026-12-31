@@ -16,6 +16,8 @@ export function createGuestRegistrationRuntime({
   sessionDynamo,
   rateLimit,
   origin,
+  residentOrigin,
+  resolveResident,
   otpSecret,
   ses,
   rekognition,
@@ -49,6 +51,8 @@ export function createGuestRegistrationRuntime({
     invitations,
     resolveSession: resolveSession ?? createDynamoSessionResolver({...sessionDynamo,clock}),
     origin,
+    residentOrigin,
+    resolveResident,
     rateLimit,
   });
   return { handle };

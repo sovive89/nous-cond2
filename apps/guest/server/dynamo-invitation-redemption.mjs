@@ -1,5 +1,6 @@
 // DynamoDB DocumentClient adapter. The pk/sk key convention is provisional:
 // validate it against the Python Lambda writer before deploying.
+import { createHash } from 'node:crypto';
 export function createDynamoInvitationRedemption({client,commands,tableName,clock=Date.now,maxConflictRetries=2}) {
  if(!client?.send || !commands?.GetCommand || !commands?.TransactWriteCommand || !tableName) throw Error('Missing Dynamo dependencies');
  const send=(name,input)=>client.send(new commands[name](input));
@@ -18,13 +19,15 @@ export function createDynamoInvitationRedemption({client,commands,tableName,cloc
     if(!result)return null;
     const {invitation,session,sessionToken}=result;
     if(!Number.isSafeInteger(invitation?.usedAt)||invitation.usedAt>now||!Number.isSafeInteger(record.expiresAt)||record.expiresAt<=now||typeof record.digest!=='string'||!/^[a-f0-9]{64}$/.test(record.digest)||!session?.digest||!Number.isSafeInteger(session.expiresAt))throw Error('Invalid redemption transition');
-    const sessionItem={...session,pk:'SESSION#'+session.digest,sk:'META',expiresAtSeconds:Math.ceil(session.expiresAt/1000)};
+    if(!record.expectedFirstName || record.authorizationConfirmed!==true || session.expectedFirstName!==record.expectedFirstName || session.unitId!==record.unitId)throw Error('Invalid invitation binding');
+    const lookupDigest=createHash('sha256').update(sessionToken,'ascii').digest('hex');
+    const sessionItem={...session,lookupDigest,pk:'SESSION#'+lookupDigest,sk:'META',expiresAtSeconds:Math.ceil(session.expiresAt/1000)};
     try {
      await send('TransactWriteCommand',{TransactItems:[
       {Update:{TableName:tableName,Key,UpdateExpression:'SET #used = :used, expiresAtSeconds = :ttl',
-       ConditionExpression:'attribute_exists(pk) AND (attribute_not_exists(#used) OR #used = :null) AND #digest = :digest AND #expiry > :now AND (attribute_not_exists(#revoked) OR #revoked = :null)',
+       ConditionExpression:'attribute_exists(pk) AND (attribute_not_exists(#used) OR #used = :null) AND #digest = :digest AND #expiry > :now AND (attribute_not_exists(#revoked) OR #revoked = :null) AND expectedFirstName = :name AND authorizationConfirmed = :confirmed AND unitId = :unit AND tenantId = :tenant',
        ExpressionAttributeNames:{'#used':'usedAt','#digest':'digest','#expiry':'expiresAt','#revoked':'revokedAt'},
-       ExpressionAttributeValues:{':used':invitation.usedAt,':ttl':Math.ceil(record.expiresAt/1000),':null':null,':digest':record.digest,':now':now}}},
+       ExpressionAttributeValues:{':used':invitation.usedAt,':ttl':Math.ceil(record.expiresAt/1000),':null':null,':digest':record.digest,':now':now,':name':record.expectedFirstName,':confirmed':true,':unit':record.unitId,':tenant':record.tenantId}}},
       {Put:{TableName:tableName,Item:sessionItem,ConditionExpression:'attribute_not_exists(pk)'}}
      ]});
      return {sessionToken,expiresAt:session.expiresAt};
