@@ -14,14 +14,14 @@ export function createDynamoInvitationRedemption({client,commands,tableName,cloc
    const result=transition(record);
    if(!result) return null;
    const {invitation,session,sessionToken}=result;
-   if(!session?.digest || !invitation || invitation.usedAt==null || invitation.usedAt!==clock()) throw Error('Invalid redemption transition');
+   if(!session?.digest || !invitation || invitation.usedAt==null || !Number.isSafeInteger(invitation.usedAt)) throw Error('Invalid redemption transition');
    const sessionId='session#'+session.digest;
    const updated={...invitation,id,expiresAtSeconds:Math.ceil(invitation.expiresAt/1000)};
    const sessionItem={...session,id:sessionId,expiresAtSeconds:Math.ceil(session.expiresAt/1000)};
    try {
     await send('TransactWriteCommand',{TransactItems:[
      {Put:{TableName:tableName,Item:updated,
-       ConditionExpression:'attribute_exists(id) AND #used = :unused AND #digest = :digest AND #expiry > :now AND attribute_not_exists(#revoked)',
+       ConditionExpression:'attribute_exists(id) AND #used = :unused AND #digest = :digest AND #expiry > :now AND (attribute_not_exists(#revoked) OR #revoked = :unused)',
        ExpressionAttributeNames:{'#used':'usedAt','#digest':'digest','#expiry':'expiresAt','#revoked':'revokedAt'},
        ExpressionAttributeValues:{':unused':null,':digest':record.digest,':now':clock()}}},
      {Put:{TableName:tableName,Item:sessionItem,ConditionExpression:'attribute_not_exists(id)'}}
