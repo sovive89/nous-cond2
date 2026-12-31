@@ -34,8 +34,8 @@ class InvitationContract(unittest.TestCase):
         with self.assertRaises(self.env['APIError']): self.service.validate({**data,'token':'A'*43})
     def test_expired(self):
         data = self.invite()
-        with patch('time.time', return_value=9999999999):
-            with self.assertRaises(self.env['APIError']): self.service.validate(data)
+        self.service.clock = lambda: 9999999999
+        with self.assertRaises(self.env['APIError']): self.service.validate(data)
     def test_revoked(self):
         data = self.invite()
         self.service.revoke('resident', data['id'])
