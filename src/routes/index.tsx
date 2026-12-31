@@ -11,9 +11,9 @@ import { demoHomeData } from "@/lib/home-data";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Início | Taguá Life Center" },
+      { title: "Início | CøndouZ · Taguá Life Center" },
       { name: "description", content: "Reservas, serviços, acessos, encomendas e ocupação do Taguá Life Center em uma experiência mobile-first." },
-      { property: "og:title", content: "Taguá Life Center | NØUS Condomínios" },
+      { property: "og:title", content: "Taguá Life Center | CøndouZ" },
       { property: "og:description", content: "Seu condomínio mais perto de você." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

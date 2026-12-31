@@ -6,7 +6,7 @@
   /><link rel="manifest" href="manifest.webmanifest" /><link rel="stylesheet" href="./assets/liveness.css" /><meta
     name="theme-color"
     content="#0d2030"
-  /><title>ÀtriØ | Visitante</title
+  /><title>CøndouZ | Visitante</title
   ><style>
     * {
       box-sizing: border-box;
@@ -52,12 +52,20 @@
     small {
       color: #52636a;
     }
+    .receipt {
+      border: 1px solid #d5dce1;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .receipt h2 { color: #175b3c; }
+    .receipt dt { margin-top: 12px; color: #52636a; font-size: 0.85rem; }
+    .receipt dd { margin: 3px 0 0; font-weight: 600; }
     [hidden] {
       display: none !important;
     }
   </style>
   <main>
-    <h1>ÀtriØ</h1>
+    <h1>CøndouZ</h1>
     <h2>Cadastro de visitante</h2>
     <small>Confirme seus dados para continuar.</small>
     <p id="status" role="status">Abra o convite recebido.</p>
@@ -104,6 +112,18 @@
       <button id="faceRetry" type="button" hidden>Gerar nova sessão e tentar novamente</button>
       <button id="faceCheck" type="button" hidden>Consultar resultado</button>
       <p id="faceResult" role="status" hidden></p>
+    </section>
+    <section id="receipt" class="receipt" hidden aria-labelledby="receiptTitle">
+      <h2 id="receiptTitle" tabindex="-1">Cadastro concluído com sucesso</h2>
+      <p>E-mail, dados cadastrais e prova de vida verificados.</p>
+      <p><strong>Demonstração — dados da visita fictícios</strong></p>
+      <dl>
+        <dt>Condomínio</dt><dd>Condomínio Exemplo</dd>
+        <dt>Local</dt><dd>Endereço fictício — Brasília, DF</dd>
+        <dt>Bloco e unidade</dt><dd>A · 101</dd>
+        <dt>Data e horário</dt><dd>10/01/2027 · 14h às 18h</dd>
+      </dl>
+      <small>Este comprovante não autoriza acesso físico ao condomínio.</small>
     </section>
   </main>
   <script type="module">
@@ -155,9 +175,13 @@
       $("faceCheck").hidden = true;
       if (result.status === "SUCCEEDED" && result.approved === true) {
         unmountLiveness?.();
-        $("faceResult").textContent = "Prova de vida confirmada. As verificações foram concluídas; isso ainda não libera acesso físico à portaria.";
-        $("faceResult").hidden = false;
+        unmountLiveness = undefined;
+        $("face").hidden = true;
+        $("registration").reset();
+        $("otp").reset();
+        $("receipt").hidden = false;
         $("status").textContent = "Validação concluída.";
+        $("receiptTitle").focus();
         return true;
       }
       unmountLiveness?.();
