@@ -67,7 +67,7 @@ test('encryption authenticates tenant and detects modification', () => {
 });
 test('access gate denies absent or cross-tenant provider results', () => {
   const f=fixture(), base={tenantId:'tenant-a',invitationId:'invite-a',expiresAt:now+10000,revokedAt:null};
-  const args={invitation:f.invitation,email:{...base,verifiedAt:now},liveness:{...base,provider:'aws',status:'approved'},identity:{...base,provider:'serpro',status:'approved'},permission:{...base,startsAt:now,endsAt:now+10000},now};
+  const args={invitation:f.invitation,email:{...base,verifiedAt:now},liveness:{...base,provider:'aws',status:'approved'},identity:{...base,provider:'datax',status:'approved'},permission:{...base,startsAt:now,endsAt:now+10000},now};
   assert.equal(s.eligibleForProvisioning(args),true);
   assert.equal(s.eligibleForProvisioning({...args,identity:null}),false);
   assert.equal(s.eligibleForProvisioning({...args,identity:{...args.identity,tenantId:'b'}}),false);

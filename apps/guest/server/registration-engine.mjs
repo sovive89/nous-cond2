@@ -41,14 +41,18 @@ export function createRegistrationEngine({store, secret, email, identity, livene
  r.stage='IDENTITY_VERIFIED'; return {verified:true,stage:r.stage};
  }); },
  startLiveness(session) { return run(session,async r=>{
- if(r.stage!=='IDENTITY_VERIFIED') fail();
- r.livenessId=await liveness.create(); r.stage='LIVENESS_PENDING'; return {sessionId:r.livenessId};
+ const retryable=r.stage==='LIVENESS_PENDING'||(r.stage==='LIVENESS_COMPLETED'&&r.livenessResult?.approved!==true);
+ if(r.stage!=='IDENTITY_VERIFIED'&&!retryable) fail();
+ if((r.livenessAttempts??0)>=3) fail();
+ r.livenessAttempts=(r.livenessAttempts??0)+1;
+ const clientRequestToken=mac(r.id,'liveness',`${r.invitationId}:${r.livenessAttempts}`);
+ r.livenessId=await liveness.create(clientRequestToken); r.stage='LIVENESS_PENDING'; return {sessionId:r.livenessId};
  }); },
  finishLiveness(session) { return run(session,async r=>{
  if(r.stage!=='LIVENESS_PENDING') fail();
  const result=await liveness.result(r.livenessId);
  if(!['SUCCEEDED','FAILED','EXPIRED'].includes(result.status)) return {status:result.status};
- r.livenessResult={status:result.status,confidence:result.confidence??null}; r.stage='LIVENESS_COMPLETED'; return r.livenessResult;
+ r.livenessResult={status:result.status,confidence:result.confidence??null,approved:result.status==='SUCCEEDED'&&result.approved===true}; r.stage='LIVENESS_COMPLETED'; return {status:r.livenessResult.status,approved:r.livenessResult.approved};
  }); }
  };
 }
