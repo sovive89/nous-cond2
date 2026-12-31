@@ -13,6 +13,10 @@ export function createRegistrationRoutes({engine, invitations, resolveSession, o
    try { for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>8192){await reader.cancel();return reply(413,{error:'size'});}raw+=decoder.decode(value,{stream:true});}raw+=decoder.decode(); } finally {reader.releaseLock();}
    const body=JSON.parse(raw); if(!body||typeof body!=='object'||Array.isArray(body))return reply(400,{error:'body'});
    const path=new URL(request.url).pathname.replace(/^\/api\/guest\//,'');
+   if(path==='validate'){
+    const r=await invitations.validate({invitationId:body.invitationId,token:body.token,requestContext:context});
+    return reply(200,{valid:r?.valid===true,access_authorized:false});
+   }
    if(path==='redeem'){
     const r=await invitations.redeem({...body,requestContext:context});
     if(!r)return reply(403,{error:'invalid_invitation'});
