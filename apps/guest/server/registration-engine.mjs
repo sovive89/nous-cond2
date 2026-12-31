@@ -1,4 +1,6 @@
 import { randomInt, createHmac, timingSafeEqual } from 'node:crypto';
+import { matchesInvitedFirstName } from './invitation-engine.mjs';
+import { policy } from './security.mjs';
 const fail = () => { const error=new Error('Invalid or expired registration'); error.safeToUnlock=true; throw error; };
 export function validCPF(cpf) {
  if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
@@ -18,24 +20,24 @@ export function createRegistrationEngine({store, secret, email, identity, livene
  Object.assign(r,{name,cpf,email:mail,gender:input.gender,stage:'REGISTERED',otp:{}}); return {stage:r.stage};
  }); },
  sendOTP(session,channel) { return run(session,async r=>{
- if(channel!=='email'||!['REGISTERED','PHONE_VERIFIED'].includes(r.stage)) fail();
+ if(channel!=='email'||r.stage!=='REGISTERED') fail();
  const now=clock(), old=r.otp[channel];
- if(old && (now-old.sentAt<60000||old.sends>=5||old.attempts>=5)) fail();
+ if(old && (now-old.sentAt<policy.otpCooldownMs||old.sends>=policy.otpMaxSends||old.attempts>=policy.otpMaxAttempts)) fail();
  const code=String(randomInt(0,1000000)).padStart(6,'0');
  await email.send(r.email,code);
- r.otp[channel]={hash:mac(r.id,channel,code),sentAt:now,expiresAt:now+300000,attempts:old?.attempts??0,sends:(old?.sends??0)+1}; return {sent:true};
+ r.otp[channel]={hash:mac(r.id,channel,code),sentAt:now,expiresAt:now+policy.otpMs,attempts:old?.attempts??0,sends:(old?.sends??0)+1}; return {sent:true};
  }); },
  verifyOTP(session,channel,code) { return run(session,async r=>{
- if(channel!=='email'||!['REGISTERED','PHONE_VERIFIED'].includes(r.stage)) fail();
- const o=r.otp[channel]; if(!o||o.expiresAt<=clock()||o.attempts>=5) return {verified:false};
+ if(channel!=='email'||r.stage!=='REGISTERED') fail();
+ const o=r.otp[channel]; if(!o||o.expiresAt<=clock()||o.attempts>=policy.otpMaxAttempts) return {verified:false};
  o.attempts++;
- if(!/^\d{6}$/.test(code)||!timingSafeEqual(Buffer.from(o.hash,'hex'),Buffer.from(mac(r.id,channel,code),'hex'))) return {verified:false};
+ if(typeof code!=='string'||!/^\d{6}$/.test(code)||! /^[a-f0-9]{64}$/.test(o.hash)||!timingSafeEqual(Buffer.from(o.hash,'hex'),Buffer.from(mac(r.id,channel,code),'hex'))) return {verified:false};
  delete r.otp[channel]; r.stage='EMAIL_VERIFIED'; return {verified:true,stage:r.stage};
  }); },
  verifyIdentity(session) { return run(session,async r=>{
  if(r.stage!=='EMAIL_VERIFIED') fail();
  if((r.identityAttempts??0)>=3) fail(); r.identityAttempts=(r.identityAttempts??0)+1;
- if(!await identity.matches({name:r.name,cpf:r.cpf})) return {verified:false};
+ if(!matchesInvitedFirstName(r,r.name)||!await identity.matches({name:r.name,cpf:r.cpf})) return {verified:false};
  r.stage='IDENTITY_VERIFIED'; return {verified:true,stage:r.stage};
  }); },
  startLiveness(session) { return run(session,async r=>{
