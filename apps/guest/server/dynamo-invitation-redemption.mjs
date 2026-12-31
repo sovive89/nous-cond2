@@ -1,36 +1,40 @@
-// DynamoDB DocumentClient adapter for a single-table invitation/session layout.
-// Invitation PK: id = "invite#<uuid>"; session PK: id = "session#<sha256 digest>".
-// Table must have a string partition key named id and TTL on expiresAtSeconds.
-// This adapter is deliberately opt-in until the deployed Lambda/table schema is verified.
-export function createDynamoInvitationRedemption({client,commands,tableName,clock=Date.now}) {
+// DynamoDB DocumentClient adapter. The pk/sk key convention is provisional:
+// validate it against the Python Lambda writer before deploying.
+export function createDynamoInvitationRedemption({client,commands,tableName,clock=Date.now,maxConflictRetries=2}) {
  if(!client?.send || !commands?.GetCommand || !commands?.TransactWriteCommand || !tableName) throw Error('Missing Dynamo dependencies');
  const send=(name,input)=>client.send(new commands[name](input));
+ const isConflict=e=>e?.name==='TransactionConflictException'||(e?.name==='TransactionCanceledException'&&e.CancellationReasons?.some(r=>r.Code==='TransactionConflict'));
+ const denied=e=>e?.name==='TransactionCanceledException'&&e.CancellationReasons?.[0]?.Code==='ConditionalCheckFailed'&&e.CancellationReasons?.slice(1).every(r=>r.Code==='None');
  return {
   async redeemAtomically(invitationId,transition) {
-   const id='invite#'+invitationId;
-   const response=await send('GetCommand',{TableName:tableName,Key:{id},ConsistentRead:true});
-   const record=response.Item;
-   if(!record || record.id!==id) return null;
-   const result=transition(record);
-   if(!result) return null;
-   const {invitation,session,sessionToken}=result;
-   if(!session?.digest || !invitation || invitation.usedAt==null || !Number.isSafeInteger(invitation.usedAt)) throw Error('Invalid redemption transition');
-   const sessionId='session#'+session.digest;
-   const updated={...invitation,id,expiresAtSeconds:Math.ceil(invitation.expiresAt/1000)};
-   const sessionItem={...session,id:sessionId,expiresAtSeconds:Math.ceil(session.expiresAt/1000)};
-   try {
-    await send('TransactWriteCommand',{TransactItems:[
-     {Put:{TableName:tableName,Item:updated,
-       ConditionExpression:'attribute_exists(id) AND #used = :unused AND #digest = :digest AND #expiry > :now AND (attribute_not_exists(#revoked) OR #revoked = :unused)',
+   if(typeof invitationId!=='string'||!/^[0-9a-f-]{36}$/.test(invitationId))return null;
+   const Key={pk:'INVITE#'+invitationId,sk:'META'};
+   for(let attempt=0;attempt<=maxConflictRetries;attempt++){
+    const response=await send('GetCommand',{TableName:tableName,Key,ConsistentRead:true});
+    const record=response.Item;
+    if(!record||record.pk!==Key.pk||record.sk!==Key.sk)return null;
+    const now=clock();
+    const result=transition(record);
+    if(!result)return null;
+    const {invitation,session,sessionToken}=result;
+    if(!Number.isSafeInteger(invitation?.usedAt)||invitation.usedAt>now||!Number.isSafeInteger(record.expiresAt)||record.expiresAt<=now||typeof record.digest!=='string'||!/^[a-f0-9]{64}$/.test(record.digest)||!session?.digest||!Number.isSafeInteger(session.expiresAt))throw Error('Invalid redemption transition');
+    const sessionItem={...session,pk:'SESSION#'+session.digest,sk:'META',expiresAtSeconds:Math.ceil(session.expiresAt/1000)};
+    try {
+     await send('TransactWriteCommand',{TransactItems:[
+      {Update:{TableName:tableName,Key,UpdateExpression:'SET #used = :used, expiresAtSeconds = :ttl',
+       ConditionExpression:'attribute_exists(pk) AND (attribute_not_exists(#used) OR #used = :null) AND #digest = :digest AND #expiry > :now AND (attribute_not_exists(#revoked) OR #revoked = :null)',
        ExpressionAttributeNames:{'#used':'usedAt','#digest':'digest','#expiry':'expiresAt','#revoked':'revokedAt'},
-       ExpressionAttributeValues:{':unused':null,':digest':record.digest,':now':clock()}}},
-     {Put:{TableName:tableName,Item:sessionItem,ConditionExpression:'attribute_not_exists(id)'}}
-    ]});
-   }catch(error){
-    if(error?.name==='TransactionCanceledException' || error?.name==='ConditionalCheckFailedException') return null;
-    throw error;
+       ExpressionAttributeValues:{':used':invitation.usedAt,':ttl':Math.ceil(record.expiresAt/1000),':null':null,':digest':record.digest,':now':now}}},
+      {Put:{TableName:tableName,Item:sessionItem,ConditionExpression:'attribute_not_exists(pk)'}}
+     ]});
+     return {sessionToken,expiresAt:session.expiresAt};
+    }catch(error){
+     if(denied(error))return null;
+     if(isConflict(error)&&attempt<maxConflictRetries)continue;
+     throw error;
+    }
    }
-   return {sessionToken,expiresAt:session.expiresAt};
+   throw Error('Transaction conflict retry exhausted');
   }
  };
 }
