@@ -1,7 +1,7 @@
 {
   "id": "/cadastro-visitante",
-  "name": "NØUS — Cadastro de visitante",
-  "short_name": "NØUS Visitante",
+  "name": "CøndouZ — Cadastro de visitante",
+  "short_name": "CøndouZ Visitante",
   "start_url": "/cadastro-visitante",
   "scope": "/cadastro-visitante",
   "display": "standalone",

@@ -7,7 +7,7 @@ export function createAwsProviders({ses,rekognition,commands,fromEmail,configura
  return {
  email:{async send(address,code){
  if(!fromEmail)throw new Error('Email configuration missing');
- await send(ses,'SendEmailCommand',{FromEmailAddress:fromEmail,...(configurationSet?{ConfigurationSetName:configurationSet}:{}),Destination:{ToAddresses:[address]},Content:{Simple:{Subject:{Data:'ÀtriØ — Código de confirmação',Charset:'UTF-8'},Body:{Text:{Data:'Seu código é '+code+'. Válido por 5 minutos. Não compartilhe.',Charset:'UTF-8'}}}}});
+ await send(ses,'SendEmailCommand',{FromEmailAddress:fromEmail,...(configurationSet?{ConfigurationSetName:configurationSet}:{}),Destination:{ToAddresses:[address]},Content:{Simple:{Subject:{Data:'CøndouZ — Código de confirmação',Charset:'UTF-8'},Body:{Text:{Data:'Seu código é '+code+'. Válido por 5 minutos. Não compartilhe.',Charset:'UTF-8'}}}}});
  }},
  liveness:{async create(clientRequestToken){
  if(typeof clientRequestToken!=='string'||!clientRequestToken||clientRequestToken.length>64)throw new Error('Missing liveness idempotency token');

@@ -41,6 +41,7 @@ export function AppHeader({ condominiumName, condominiumKind, coverImageUrl, isD
         </div>
 
         <div className="mt-5 flex items-end justify-between gap-2"><div className="min-w-0 leading-tight">
+          <p className="mb-1 text-base font-semibold tracking-tight text-foreground" aria-label="CøndouZ">C<span className="text-primary">ø</span>ndou<span className="text-primary">Z</span></p>
           <div className="flex items-center gap-2">
             <p className="truncate text-sm font-bold text-foreground sm:text-base">{condominiumName}</p>
             {isDemo && <span className="rounded-full border border-primary/40 bg-background/25 px-1.5 py-0.5 text-[7px] font-bold uppercase tracking-wider text-primary">Demo</span>}
